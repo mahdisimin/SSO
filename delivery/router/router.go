@@ -26,6 +26,9 @@ func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JW
 	e.POST("/login", authHandler.LoginHandler(auth, cfg, tmpl))
 	e.GET("/me", authHandler.CheckSessionHandler(auth, tmpl))
 	e.POST("/logout", authHandler.LogoutHandler(auth, cfg))
+	e.GET("/healthz", func(c *echo.Context) error {
+		return c.String(http.StatusOK, "ok")
+	})
 	log.Printf("server listening on port %s ... \n", cfg.IssuerPort)
 
 	log.Fatal(e.Start(":" + cfg.IssuerPort))
