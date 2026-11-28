@@ -42,8 +42,10 @@ func healthcheck(servers []*server) {
 				s.alive.Store(false)
 				continue
 			}
-			defer resp.Body.Close()
 			s.alive.Store(resp.StatusCode == http.StatusOK)
+			if err := resp.Body.Close(); err != nil {
+				log.Println("could not close response body : ", err)
+			}
 			if lastAliveStatus != s.alive.Load() {
 				log.Println("alive status changed to :", s.alive.Load())
 			}
