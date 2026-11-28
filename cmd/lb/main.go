@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	var parsedLbBackendsArr []*url.URL
+	var parsedLbBackendsArr []*server
 	var counter atomic.Int64
 
 	cfg, errLoadConf := config.Load()
@@ -26,17 +26,31 @@ func main() {
 		if errParsed != nil {
 			log.Fatal("parse url failed : ", errParsed)
 		}
-		parsedLbBackendsArr = append(parsedLbBackendsArr, backendServerParsed)
+		serverIns := newServer(backendServerParsed)
+		serverIns.alive.Store(true)
+		parsedLbBackendsArr = append(parsedLbBackendsArr, serverIns)
 
 	}
+
+	go healthcheck(parsedLbBackendsArr)
 
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
 			n := counter.Add(1)
-			i := (n - 1) % int64(len(parsedLbBackendsArr))
-			target := parsedLbBackendsArr[i]
+			size := int64(len(parsedLbBackendsArr))
+			i := (n - 1) % size
+			for k := int64(0); k < size; k++ {
+				if parsedLbBackendsArr[i].alive.Load() {
+					break
+				}
+				i = (i + 1) % size
+			}
+			target := parsedLbBackendsArr[i].url
 			r.SetURL(target)
 			r.SetXForwarded()
+		},
+		ErrorHandler: func(writer http.ResponseWriter, request *http.Request, err error) {
+			writer.WriteHeader(http.StatusBadGateway)
 		},
 	}
 	if err := http.ListenAndServe(":"+cfg.LbPort, proxy); err != nil {
