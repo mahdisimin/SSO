@@ -10,15 +10,17 @@ import (
 	authSvc "SSO/services/auth"
 	"html/template"
 	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
 )
 
-func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JWKs, tmpl *template.Template, auth authSvc.AuthService) {
+func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JWKs, tmpl *template.Template, auth authSvc.AuthService, logger *slog.Logger) {
 
 	e := echo.New()
+	e.Logger = logger
 	e.Use(middleware.RequestLogger())
 	e.Use(mv.ServedBy(cfg.InstanceID))
 	e.GET(".well-known/openid-configuration", handler.DefineIssuerHandler(issuer))

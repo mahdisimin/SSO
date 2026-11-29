@@ -10,6 +10,8 @@ import (
 	"SSO/user"
 	"html/template"
 	"log"
+	"log/slog"
+	"os"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -23,6 +25,10 @@ func main() {
 	if confErr != nil {
 		log.Fatal("error on loading config : ", confErr)
 	}
+
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("instance", cfg.InstanceID)
+	slog.SetDefault(logger)
+
 	rsaKey, rsaLoadErr := keys.LoadOrGenerateKey(cfg.KeyPath)
 	if rsaLoadErr != nil {
 		log.Fatal("error on load / generate rsa key : ", rsaLoadErr)
@@ -53,7 +59,7 @@ func main() {
 		log.Fatal("error on parsing templates : ", err)
 	}
 	auth := auth.NewAuthService(DBStore, memoryStore, cfg.SessionTTL)
-	router.RouteResolver(cfg, issuer, jwks, tmpl, auth)
+	router.RouteResolver(cfg, issuer, jwks, tmpl, auth, logger)
 
 }
 
