@@ -2,10 +2,14 @@ package main
 
 import (
 	"SSO/config"
+	"SSO/logevent"
+	"crypto/rand"
 	"log"
+	"log/slog"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
 	"strings"
 	"sync/atomic"
 )
@@ -18,6 +22,10 @@ func main() {
 	if errLoadConf != nil {
 		log.Fatal("load config failed : ", errLoadConf)
 	}
+
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("instance", cfg.InstanceID)
+	slog.SetDefault(logger)
+
 	lbBackends := cfg.LbBackends
 	lbBackendsArr := strings.Split(lbBackends, ",")
 
@@ -32,7 +40,7 @@ func main() {
 
 	}
 
-	go healthcheck(parsedLbBackendsArr)
+	go healthcheck(parsedLbBackendsArr, logger)
 
 	proxy := &httputil.ReverseProxy{
 		Rewrite: func(r *httputil.ProxyRequest) {
@@ -48,8 +56,18 @@ func main() {
 			target := parsedLbBackendsArr[i].url
 			r.SetURL(target)
 			r.SetXForwarded()
+			reqID := r.In.Header.Get("X-Request-ID")
+			if reqID == "" {
+				reqID = rand.Text()
+			}
+			r.Out.Header.Set("X-Request-ID", reqID)
 		},
 		ErrorHandler: func(writer http.ResponseWriter, request *http.Request, err error) {
+			logger.Error("proxy error",
+				logevent.KeyEvent, logevent.ProxyError,
+				logevent.BackendUp, request.URL.Host,
+				logevent.KeyRequestID, request.Header.Get("X-Request-ID"),
+				logevent.KeyError, err)
 			writer.WriteHeader(http.StatusBadGateway)
 		},
 	}

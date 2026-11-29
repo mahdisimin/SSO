@@ -46,12 +46,12 @@ func NewUser(userName, email, Password string) User {
 	}
 }
 
-func (u *User) CheckPassword(password string) bool {
+func (u *User) CheckPassword(password string) error {
 	err := bcrypt.CompareHashAndPassword([]byte(u.HashPassword), []byte(password))
 	if err != nil {
-		return false
+		return err
 	}
-	return true
+	return nil
 }
 
 func generateSecureString() (string, error) {

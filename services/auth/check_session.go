@@ -1,20 +1,19 @@
 package auth
 
-import "SSO/user"
+import (
+	"SSO/session"
+	"SSO/user"
+)
 
-// CheckSession
-//
-//	comment the functionality
-func (s *AuthService) CheckSession(sessionID string) (user.User, bool) {
+func (s *AuthService) CheckSession(sessionID string) (user.User, error) {
 	sessionIns, errSession := s.Sessions.Get(sessionID)
 	if errSession != nil {
-		return user.User{}, false
+		return user.User{}, session.ErrNotFound
 	}
 	userID := sessionIns.UserID
 	userIns, errFindUserByID := s.Users.FindByID(userID)
 	if errFindUserByID != nil {
-		return user.User{}, false
+		return user.User{}, user.ErrNotFound
 	}
-	return userIns, true
-
+	return userIns, nil
 }

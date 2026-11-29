@@ -1,7 +1,9 @@
 package main
 
 import (
+	"SSO/logevent"
 	"log"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"sync/atomic"
@@ -21,7 +23,7 @@ func newServer(url *url.URL) *server {
 	}
 }
 
-func healthcheck(servers []*server) {
+func healthcheck(servers []*server, logger *slog.Logger) {
 	ticker := time.NewTicker(2 * time.Second)
 	defer ticker.Stop()
 
@@ -38,16 +40,25 @@ func healthcheck(servers []*server) {
 			}
 			resp, errResp := client.Do(req)
 			if errResp != nil {
-				log.Println(errResp)
 				s.alive.Store(false)
+				logger.Error("server is down",
+					logevent.KeyEvent, logevent.BackendDown,
+					logevent.KeyInstance, s.url.String(),
+					logevent.KeyError, errResp)
 				continue
 			}
 			s.alive.Store(resp.StatusCode == http.StatusOK)
+
 			if err := resp.Body.Close(); err != nil {
 				log.Println("could not close response body : ", err)
 			}
 			if lastAliveStatus != s.alive.Load() {
 				log.Println("alive status changed to :", s.alive.Load())
+			}
+			if lastAliveStatus == false && s.alive.Load() == true {
+				logger.Error("server is up",
+					logevent.KeyEvent, logevent.BackendUp,
+					logevent.KeyInstance, s.url.String())
 			}
 		}
 	}

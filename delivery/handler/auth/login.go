@@ -3,6 +3,7 @@ package auth
 import (
 	"SSO/config"
 	"SSO/delivery/dto"
+	"SSO/logevent"
 	"SSO/services/auth"
 	"SSO/user"
 	"bytes"
@@ -41,11 +42,18 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 			}); errTmp != nil {
 				return errTmp
 			}
+			c.Logger().Warn("login request validation failed", logevent.KeyEvent, logevent.LoginFailed)
 			return c.HTML(http.StatusBadRequest, buf.String())
 		}
 		sessionIns, errLogin := auth.Login(loginReq.Username, loginReq.Password)
 		if errLogin != nil {
-			if errors.Is(errLogin, user.ErrInvalidCredentials) || errors.Is(errLogin, user.ErrNotFound) {
+			if errors.Is(errLogin, user.ErrInvalidCredentials) {
+				c.Logger().Warn(
+					"login failed",
+					logevent.KeyEvent, logevent.LoginFailed,
+					logevent.KeyUsername, loginReq.Username,
+					logevent.KeyError, errLogin)
+
 				if errTmp := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{
 					Username: loginReq.Username,
 					Error:    user.ErrInvalidCredentials.Error(),
@@ -55,6 +63,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 				return c.HTML(http.StatusUnauthorized, buf.String())
 			}
 			return errLogin
+
 		}
 		c.SetCookie(&http.Cookie{
 			Name:     cookieName,
@@ -65,6 +74,9 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 			HttpOnly: true,
 			SameSite: http.SameSiteLaxMode,
 		})
+		c.Logger().Info("login success",
+			logevent.KeyEvent, logevent.LoginSucceeded,
+			logevent.KeyUsername, loginReq.Username)
 		return c.Redirect(http.StatusSeeOther, "/me")
 	}
 }

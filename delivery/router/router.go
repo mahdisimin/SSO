@@ -22,7 +22,9 @@ func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JW
 	e := echo.New()
 	e.Logger = logger
 	e.Use(middleware.RequestLogger())
+	e.Use(middleware.RequestID())
 	e.Use(mv.ServedBy(cfg.InstanceID))
+	e.Use(mv.SetRequestID())
 	e.GET(".well-known/openid-configuration", handler.DefineIssuerHandler(issuer))
 	e.GET("/.well-known/jwks.json", handler.JWKsHandler(jwks))
 	e.GET("/login", authHandler.LoginPageHandler(tmpl))

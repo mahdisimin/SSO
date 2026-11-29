@@ -4,6 +4,7 @@ import (
 	"SSO/config"
 	"SSO/delivery/router"
 	"SSO/keys"
+	"SSO/logevent"
 	"SSO/services"
 	"SSO/services/auth"
 	"SSO/session"
@@ -49,6 +50,9 @@ func main() {
 		NewUser := user.NewUser(cfg.TestUsername, "Test@gmail.com", cfg.TestPassword)
 		if cfg.TestUserID != "" {
 			NewUser.ID = cfg.TestUserID
+		} else {
+			logger.Warn("seed user id is empty",
+				logevent.KeyEvent, logevent.SeedUserIDEmpty)
 		}
 		if err := DBStore.Create(NewUser); err != nil {
 			log.Fatal("error on create user : ", err)
