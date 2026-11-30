@@ -23,7 +23,7 @@ func main() {
 		log.Fatal("load config failed : ", errLoadConf)
 	}
 
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("instance", cfg.InstanceID)
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil)).With("instance", "lb")
 	slog.SetDefault(logger)
 
 	lbBackends := cfg.LbBackends
