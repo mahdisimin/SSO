@@ -27,7 +27,9 @@ func CheckSessionHandler(auth auth.AuthService, tmpl *template.Template) echo.Ha
 			if errors.Is(errCheckSession, session.ErrNotFound) {
 				c.Logger().Warn("session not found", logevent.KeyEvent, logevent.SessionNotFound)
 			} else if errors.Is(errCheckSession, user.ErrNotFound) {
-				c.Logger().Warn("session found but user not exists", logevent.KeyEvent, logevent.SessionNotFound)
+				c.Logger().Warn("session found but user not exists", logevent.KeyEvent, logevent.SessionUserMissing)
+			} else {
+				return errCheckSession
 			}
 			return c.Redirect(http.StatusFound, "/login")
 		}

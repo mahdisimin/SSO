@@ -65,7 +65,7 @@ func main() {
 		ErrorHandler: func(writer http.ResponseWriter, request *http.Request, err error) {
 			logger.Error("proxy error",
 				logevent.KeyEvent, logevent.ProxyError,
-				logevent.BackendUp, request.URL.Host,
+				logevent.KeyBackend, request.URL.Host,
 				logevent.KeyRequestID, request.Header.Get("X-Request-ID"),
 				logevent.KeyError, err)
 			writer.WriteHeader(http.StatusBadGateway)

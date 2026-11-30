@@ -43,7 +43,7 @@ func healthcheck(servers []*server, logger *slog.Logger) {
 				s.alive.Store(false)
 				logger.Error("server is down",
 					logevent.KeyEvent, logevent.BackendDown,
-					logevent.KeyInstance, s.url.String(),
+					logevent.KeyBackend, s.url.String(),
 					logevent.KeyError, errResp)
 				continue
 			}
@@ -56,9 +56,9 @@ func healthcheck(servers []*server, logger *slog.Logger) {
 				log.Println("alive status changed to :", s.alive.Load())
 			}
 			if lastAliveStatus == false && s.alive.Load() == true {
-				logger.Error("server is up",
+				logger.Info("server is up",
 					logevent.KeyEvent, logevent.BackendUp,
-					logevent.KeyInstance, s.url.String())
+					logevent.KeyBackend, s.url.String())
 			}
 		}
 	}
