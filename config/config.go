@@ -33,7 +33,7 @@ func getEnv(key, fallback string) string {
 
 func Load() (Config, error) {
 	SSO_ISSUER := getEnv("SSO_ISSUER", "http://localhost:8081")
-	SSO_PORT := getEnv("SSO_PORT", "8081")
+	SSO_PORT := getEnv("SSO_PORT", "8080")
 	SSO_KEY_PATH := getEnv("SSO_KEY_PATH", "./secrets/signing.pem")
 	SSO_SEED_USERNAME := getEnv("SSO_SEED_USERNAME", "")
 	SSO_SEED_PASSWORD := getEnv("SSO_SEED_PASSWORD", "")
