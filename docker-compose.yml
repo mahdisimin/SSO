@@ -3,3 +3,48 @@ services:
     image: redis:8.10-alpine
     ports:
       - "127.0.0.1:6379:6379"
+
+  sso-a:
+    build: .
+    image: sso:dev
+    env_file: .env
+    environment:
+      SSO_INSTANCE_ID: sso-a
+      SSO_PORT: "8080"
+      SSO_SESSION_STORE: redis
+      SSO_REDIS_ADDR: redis:6379
+      SSO_ISSUER: http://localhost:8080
+    depends_on:
+      - redis
+    volumes:
+      - ./secrets/signing.pem:/app/secrets/signing.pem:ro
+
+  sso-b:
+    build: .
+    image: sso:dev
+    env_file: .env
+    environment:
+      SSO_INSTANCE_ID: sso-b
+      SSO_PORT: "8080"
+      SSO_SESSION_STORE: redis
+      SSO_REDIS_ADDR: redis:6379
+      SSO_ISSUER: http://localhost:8080
+    depends_on:
+      - redis
+    volumes:
+      - ./secrets/signing.pem:/app/secrets/signing.pem:ro
+
+  lb:
+    build:
+      context: .
+      dockerfile: cmd/lb/Dockerfile
+    image: sso-lb:dev
+    environment:
+      SSO_LB_PORT: "8080"
+      SSO_LB_BACKENDS: "http://sso-a:8080,http://sso-b:8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - sso-a
+      - sso-b
+
