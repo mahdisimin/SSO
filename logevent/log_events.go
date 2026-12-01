@@ -1,0 +1,32 @@
+// Package logevent holds every log event name and log field key used in the project,
+// so a typo is a compile error instead of a silently broken dashboard or alert.
+package logevent
+
+// Field keys.
+const (
+	KeyEvent     = "event"
+	KeyInstance  = "instance"
+	KeyRequestID = "request_id"
+	KeyUserID    = "user_id"
+	KeyUsername  = "username"
+	KeyBackend   = "backend"
+	KeyError     = "error"
+)
+
+// Events — SSO.
+const (
+	LoginSucceeded          = "login_succeeded"
+	LoginFailed             = "login_failed"
+	Logout                  = "logout"
+	SessionNotFound         = "session_not_found"
+	SessionUserMissing      = "session_user_missing"
+	SeedUserIDEmpty         = "seed_user_id_empty"
+	SessionValidationFailed = "session_validation_failed"
+)
+
+// Events — load balancer.
+const (
+	BackendDown = "backend_down"
+	BackendUp   = "backend_up"
+	ProxyError  = "proxy_error"
+)

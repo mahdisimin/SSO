@@ -2,6 +2,7 @@ package auth
 
 import (
 	"SSO/config"
+	"SSO/logevent"
 	"SSO/services/auth"
 	"net/http"
 
@@ -27,6 +28,9 @@ func LogoutHandler(authSvc auth.AuthService, cfg config.Config) echo.HandlerFunc
 			HttpOnly: true,
 			SameSite: http.SameSiteLaxMode,
 		})
+
+		c.Logger().Info("logout success",
+			logevent.KeyEvent, logevent.Logout)
 		return c.Redirect(http.StatusSeeOther, "/login")
 	}
 }
