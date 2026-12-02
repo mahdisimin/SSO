@@ -21,7 +21,7 @@ type Redis struct {
 	Delete(ID string) error
 */
 
-var ErrExpired = apperr.NewError("expired session", apperr.KindConflict, nil)
+var ErrExpired = apperr.NewError("expired session", apperr.KindUnauthorized, nil)
 
 func NewRedis(client *redis.Client) *Redis {
 	return &Redis{client, context.Background()}

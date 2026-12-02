@@ -19,7 +19,7 @@ type User struct {
 var (
 	ErrNotFound           = apperr.NewError("user not found", apperr.KindUnauthorized, nil)
 	ErrExists             = apperr.NewError("user already exists", apperr.KindConflict, nil)
-	ErrInvalidCredentials = apperr.NewError("invalid credentials", apperr.KindInvalid, nil)
+	ErrInvalidCredentials = apperr.NewError("invalid credentials", apperr.KindUnauthorized, nil)
 )
 
 type Store interface {

@@ -20,7 +20,7 @@ type Store interface {
 	Delete(ID string) error
 }
 
-var ErrNotFound = apperr.NewError("session not found", apperr.KindNotFound, nil)
+var ErrNotFound = apperr.NewError("session not found", apperr.KindUnauthorized, nil)
 
 func NewSession(userID string, expiresAt time.Duration) (Session, error) {
 
