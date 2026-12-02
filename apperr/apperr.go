@@ -1,6 +1,8 @@
 package apperr
 
-import "errors"
+import (
+	"errors"
+)
 
 type Kind int
 
