@@ -12,6 +12,7 @@ const (
 	KindUnauthorized
 	KindForbidden
 	KindNotFound
+	KindConflict
 	KindNone
 )
 

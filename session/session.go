@@ -1,9 +1,9 @@
 package session
 
 import (
+	"SSO/apperr"
 	"crypto/rand"
 	"encoding/base64"
-	"errors"
 	"time"
 )
 
@@ -20,7 +20,7 @@ type Store interface {
 	Delete(ID string) error
 }
 
-var ErrNotFound = errors.New("session not found")
+var ErrNotFound = apperr.NewError("session not found", apperr.KindNotFound, nil)
 
 func NewSession(userID string, expiresAt time.Duration) (Session, error) {
 

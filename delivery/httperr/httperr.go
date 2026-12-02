@@ -52,6 +52,8 @@ func statusOf(kind apperr.Kind) int {
 		return http.StatusNotFound
 	case apperr.KindInternal:
 		return http.StatusInternalServerError
+	case apperr.KindConflict:
+		return http.StatusConflict
 	default:
 		return http.StatusInternalServerError
 	}

@@ -1,6 +1,7 @@
 package session
 
 import (
+	"SSO/apperr"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,7 +21,7 @@ type Redis struct {
 	Delete(ID string) error
 */
 
-var ErrExpired = errors.New("expired session")
+var ErrExpired = apperr.NewError("expired session", apperr.KindConflict, nil)
 
 func NewRedis(client *redis.Client) *Redis {
 	return &Redis{client, context.Background()}
