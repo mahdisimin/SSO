@@ -4,6 +4,7 @@ import (
 	"SSO/config"
 	"SSO/delivery/handler"
 	authHandler "SSO/delivery/handler/auth"
+	"SSO/delivery/httperr"
 	mv "SSO/delivery/middleware"
 	"SSO/keys"
 	"SSO/services"
@@ -25,6 +26,7 @@ func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JW
 	e.Use(middleware.RequestID())
 	e.Use(mv.ServedBy(cfg.InstanceID))
 	e.Use(mv.SetRequestID())
+	e.HTTPErrorHandler = httperr.ErrorHandler()
 	e.GET(".well-known/openid-configuration", handler.DefineIssuerHandler(issuer))
 	e.GET("/.well-known/jwks.json", handler.JWKsHandler(jwks))
 	e.GET("/login", authHandler.LoginPageHandler(tmpl))

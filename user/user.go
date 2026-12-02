@@ -1,9 +1,9 @@
 package user
 
 import (
+	"SSO/apperr"
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"strings"
 
 	"golang.org/x/crypto/bcrypt"
@@ -17,9 +17,9 @@ type User struct {
 }
 
 var (
-	ErrNotFound           = errors.New("user not found")
-	ErrExists             = errors.New("user already exists")
-	ErrInvalidCredentials = errors.New("invalid credentials")
+	ErrNotFound           = apperr.NewError("user not found", apperr.KindUnauthorized, nil)
+	ErrExists             = apperr.NewError("user already exists", apperr.KindConflict, nil)
+	ErrInvalidCredentials = apperr.NewError("invalid credentials", apperr.KindUnauthorized, nil)
 )
 
 type Store interface {
