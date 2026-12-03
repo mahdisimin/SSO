@@ -1,8 +1,10 @@
 package auth
 
 import (
+	"SSO/apperr"
 	"SSO/config"
 	"SSO/delivery/dto"
+	"SSO/delivery/httperr"
 	"SSO/logevent"
 	"SSO/services/auth"
 	"SSO/user"
@@ -43,7 +45,8 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 				return errTmp
 			}
 			c.Logger().Warn("login request validation failed", logevent.KeyEvent, logevent.LoginFailed)
-			return c.HTML(http.StatusBadRequest, buf.String())
+			return c.HTML(httperr.StatusOf(apperr.KindInvalid), buf.String())
+
 		}
 		sessionIns, errLogin := auth.Login(loginReq.Username, loginReq.Password)
 		if errLogin != nil {
@@ -60,7 +63,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 				}); errTmp != nil {
 					return errTmp
 				}
-				return c.HTML(http.StatusUnauthorized, buf.String())
+				return c.HTML(httperr.StatusOf(apperr.KindUnauthorized), buf.String())
 			}
 			return errLogin
 

@@ -19,7 +19,7 @@ func ErrorHandler() echo.HTTPErrorHandler {
 			return
 		}
 		if errors.As(err, &e) {
-			status = statusOf(apperr.KindOf(err))
+			status = StatusOf(apperr.KindOf(err))
 			if status < http.StatusInternalServerError {
 				if e.Message != "" {
 					message = e.Message
@@ -40,7 +40,7 @@ func ErrorHandler() echo.HTTPErrorHandler {
 	}
 }
 
-func statusOf(kind apperr.Kind) int {
+func StatusOf(kind apperr.Kind) int {
 	switch kind {
 	case apperr.KindInvalid:
 		return http.StatusBadRequest
