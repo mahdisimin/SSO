@@ -63,7 +63,9 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 				}); errTmp != nil {
 					return errTmp
 				}
-				return c.HTML(httperr.StatusOf(apperr.KindUnauthorized), buf.String())
+				kindErr := apperr.KindOf(errLogin)
+				httpStatusCode := httperr.StatusOf(kindErr)
+				return c.HTML(httpStatusCode, buf.String())
 			}
 			return errLogin
 
