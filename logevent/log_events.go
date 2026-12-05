@@ -21,6 +21,7 @@ const (
 	SessionNotFound         = "session_not_found"
 	SessionUserMissing      = "session_user_missing"
 	SeedUserIDEmpty         = "seed_user_id_empty"
+	SeedClientEmpty         = "seed_client_id_empty"
 	SessionValidationFailed = "session_validation_failed"
 	SendResponseFailed      = "send_response_failed"
 )
