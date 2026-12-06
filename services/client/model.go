@@ -30,7 +30,7 @@ func NewClient(id, name, secret string, redirectUris []string, clientType TypeCl
 	if errHash != nil {
 		return nil, errHash
 	}
-	if clientType == TypeConfidential {
+	if clientType == TypePublic {
 		return &Client{
 			ID:           id,
 			Name:         name,

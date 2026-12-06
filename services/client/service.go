@@ -35,10 +35,10 @@ func (s *Service) AllowRedirect(clientUri string) bool {
 }
 
 func (s *Service) CheckSecret(secret string) bool {
-	if s.client.Type == TypeConfidential {
+	if s.client.Type == TypePublic {
 		return false
 	}
-	if err := bcrypt.CompareHashAndPassword([]byte(secret), []byte(s.client.SecretHash)); err != nil {
+	if err := bcrypt.CompareHashAndPassword([]byte(s.client.SecretHash), []byte(secret)); err != nil {
 		return false
 	}
 	return true
