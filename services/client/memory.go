@@ -18,7 +18,7 @@ func NewMemoryStore() *MemoryStore {
 func (cms *MemoryStore) Create(c *Client) error {
 	cms.mu.Lock()
 	defer cms.mu.Unlock()
-	if _, ok := cms.clients[c.Name]; ok == true {
+	if _, ok := cms.clients[c.ID]; ok == true {
 		return ErrorExists
 	}
 	cms.clients[c.ID] = c
