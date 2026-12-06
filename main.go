@@ -68,11 +68,11 @@ func main() {
 		logger.Warn("seed clients are empty",
 			logevent.KeyEvent, logevent.SeedClientEmpty)
 	} else {
-		Notepad, errNotepad := client.NewClient(cfg.ClientNoteID, cfg.ClientNoteName, cfg.ClientNoteSecret, cfg.ClientNoteRedirectUri, client.TypeConfidential)
+		Notepad, errNotepad := client.NewClient(cfg.ClientNoteId, cfg.ClientNoteName, cfg.ClientNoteSecret, cfg.ClientNoteRedirectUri, client.TypeConfidential)
 		if errNotepad != nil {
 			log.Fatal("error on create client : ", errNotepad)
 		}
-		Calendar, errCalendar := client.NewClient(cfg.ClientCalendarID, cfg.ClientCalendarName, cfg.ClientCalendarSecret, cfg.ClientCalendarRedirectUri, client.TypeConfidential)
+		Calendar, errCalendar := client.NewClient(cfg.ClientCalendarId, cfg.ClientCalendarName, cfg.ClientCalendarSecret, cfg.ClientCalendarRedirectUri, client.TypeConfidential)
 		if errCalendar != nil {
 			log.Fatal("error on create client : ", errNotepad)
 		}
