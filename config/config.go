@@ -85,9 +85,6 @@ func Load() (Config, error) {
 		SsoClientNoteRedirectUriList = strings.Split(SSO_CLIENT_NOTE_REDIRECT_URI, ",")
 		SsoClientCalendarRedirectUriList = strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
 	}
-	SsoClientNoteRedirectUriList := strings.Split(SSO_CLIENT_NOTE_REDIRECT_URI, ",")
-	SsoClientCalendarRedirectUriList := strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
-
 	config := Config{
 		IssuerAddress:             SSO_ISSUER,
 		IssuerPort:                SSO_PORT,
