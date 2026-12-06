@@ -67,12 +67,6 @@ func (c *Client) CheckSecret(secret string) bool {
 }
 
 func (c *Client) AllowRedirect(clientUri string) bool {
-	//for _ , uri := range c.RedirectUris {
-	//	if clientUri == uri {
-	//		return true
-	//	}
-	//}
-	//return false
 	return slices.Contains(c.RedirectUris, clientUri)
 
 }

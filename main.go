@@ -91,7 +91,8 @@ func main() {
 		log.Fatal("error on parsing templates : ", err)
 	}
 	authIns := auth.NewAuthService(UserDBStore, memoryStore, cfg.SessionTTL)
-	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, logger)
+	clnIns := client.NewClnService(ClientDBStore)
+	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, clnIns, logger)
 
 }
 

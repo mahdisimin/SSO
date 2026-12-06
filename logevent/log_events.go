@@ -24,6 +24,7 @@ const (
 	SeedClientEmpty         = "seed_client_id_empty"
 	SessionValidationFailed = "session_validation_failed"
 	SendResponseFailed      = "send_response_failed"
+	AuthorizationFailed     = "authorization_failed"
 )
 
 // Events — load balancer.
