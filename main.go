@@ -62,9 +62,11 @@ func main() {
 	if cfg.ClientNoteName == "" ||
 		cfg.ClientNoteSecret == "" ||
 		len(cfg.ClientNoteRedirectUri) == 0 ||
+		cfg.ClientNoteId == "" ||
 		cfg.ClientCalendarName == "" ||
 		cfg.ClientCalendarSecret == "" ||
-		len(cfg.ClientCalendarRedirectUri) == 0 {
+		len(cfg.ClientCalendarRedirectUri) == 0 ||
+		cfg.ClientCalendarId == "" {
 		logger.Warn("seed clients are empty",
 			logevent.KeyEvent, logevent.SeedClientEmpty)
 	} else {
