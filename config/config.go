@@ -23,10 +23,12 @@ type Config struct {
 	LbPort        string
 	LbBackends    string
 
+	ClientNoteId          string
 	ClientNoteName        string
 	ClientNoteSecret      string
 	ClientNoteRedirectUri []string
 
+	ClientCalendarId          string
 	ClientCalendarName        string
 	ClientCalendarSecret      string
 	ClientCalendarRedirectUri []string
@@ -55,10 +57,12 @@ func Load() (Config, error) {
 	SSO_INSTANCE_ID := getEnv("SSO_INSTANCE_ID", "sso")
 	SSO_LB_PORT := getEnv("SSO_LB_PORT", "8080")
 	SSO_LB_BACKENDS := getEnv("SSO_LB_BACKENDS", "http://localhost:8081,http://localhost:8082")
+	SSO_CLIENT_NOTE_ID := getEnv("SSO_CLIENT_NOTE_ID", "")
 	SSO_CLIENT_NOTE_NAME := getEnv("SSO_CLIENT_NOTE_NAME", "")
 	SSO_CLIENT_NOTE_SECRET := getEnv("SSO_CLIENT_NOTE_SECRET", "")
 	SSO_CLIENT_NOTE_REDIRECT_URI := getEnv("SSO_CLIENT_REDIRECT_URI", "")
-	SSO_CLIENT_CALENDAR_NAME := getEnv("SSO_CLIENT_CALENDAR_NAME", "")
+	SSO_CLIENT_CALENDAR_ID := getEnv("SSO_CLIENT_CALENDAR_NAME", "")
+	SSO_CLIENT_CALENDAR_NAME := getEnv("SSO_CLIENT_CALENDAR_ID", "")
 	SSO_CLIENT_CALENDAR_SECRET := getEnv("SSO_CLIENT_CALENDAR_SECRET", "")
 	SSO_CLIENT_CALENDAR_REDIRECT_URI := getEnv("SSO_CLIENT_CALENDAR_REDIENT_URI", "")
 
@@ -89,9 +93,11 @@ func Load() (Config, error) {
 		InstanceID:                SSO_INSTANCE_ID,
 		LbPort:                    SSO_LB_PORT,
 		LbBackends:                SSO_LB_BACKENDS,
+		ClientNoteId:              SSO_CLIENT_NOTE_ID,
 		ClientNoteName:            SSO_CLIENT_NOTE_NAME,
 		ClientNoteSecret:          SSO_CLIENT_NOTE_SECRET,
 		ClientNoteRedirectUri:     SsoClientNoteRedirectUriList,
+		ClientCalendarId:          SSO_CLIENT_CALENDAR_ID,
 		ClientCalendarName:        SSO_CLIENT_CALENDAR_NAME,
 		ClientCalendarSecret:      SSO_CLIENT_CALENDAR_SECRET,
 		ClientCalendarRedirectUri: SsoClientCalendarRedirectUriList,

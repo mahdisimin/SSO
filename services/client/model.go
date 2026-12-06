@@ -1,8 +1,6 @@
 package client
 
 import (
-	"SSO/pkg"
-
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -27,14 +25,10 @@ type Client struct {
 	Type         TypeClient `json:"type"`
 }
 
-func NewClient(name, secret string, redirectUris []string, clientType TypeClient) (client *Client, err error) {
+func NewClient(id, name, secret string, redirectUris []string, clientType TypeClient) (client *Client, err error) {
 	secretHash, errHash := bcrypt.GenerateFromPassword([]byte(secret), 10)
 	if errHash != nil {
 		return nil, errHash
-	}
-	id, errGSS := pkg.GenerateSecureString()
-	if errGSS != nil {
-		return nil, errGSS
 	}
 	if clientType == TypeConfidential {
 		return &Client{

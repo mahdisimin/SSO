@@ -21,7 +21,7 @@ func (cms *MemoryStore) Create(c *Client) error {
 	if _, ok := cms.clients[c.Name]; ok == true {
 		return ErrorExists
 	}
-	cms.clients[c.Name] = c
+	cms.clients[c.ID] = c
 	return nil
 }
 
