@@ -81,8 +81,11 @@ func Load() (Config, error) {
 	var SsoClientNoteRedirectUriList []string
 	var SsoClientCalendarRedirectUriList []string
 
-	if SSO_CLIENT_NOTE_REDIRECT_URI != "" || SSO_CLIENT_CALENDAR_REDIRECT_URI != "" {
+	if SSO_CLIENT_NOTE_REDIRECT_URI != "" {
 		SsoClientNoteRedirectUriList = strings.Split(SSO_CLIENT_NOTE_REDIRECT_URI, ",")
+	}
+
+	if SSO_CLIENT_CALENDAR_REDIRECT_URI != "" {
 		SsoClientCalendarRedirectUriList = strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
 	}
 	config := Config{
