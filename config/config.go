@@ -78,8 +78,12 @@ func Load() (Config, error) {
 		return Config{}, errors.New("invalid SSO_COOKIE_SECURE")
 	}
 
-	if SSO_CLIENT_NOTE_REDIRECT_URI == "" || SSO_CLIENT_CALENDAR_REDIRECT_URI == "" {
-		panic("client redirect env variables not set")
+	var SsoClientNoteRedirectUriList []string
+	var SsoClientCalendarRedirectUriList []string
+
+	if SSO_CLIENT_NOTE_REDIRECT_URI != "" || SSO_CLIENT_CALENDAR_REDIRECT_URI != "" {
+		SsoClientNoteRedirectUriList = strings.Split(SSO_CLIENT_NOTE_REDIRECT_URI, ",")
+		SsoClientCalendarRedirectUriList = strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
 	}
 	SsoClientNoteRedirectUriList := strings.Split(SSO_CLIENT_NOTE_REDIRECT_URI, ",")
 	SsoClientCalendarRedirectUriList := strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
