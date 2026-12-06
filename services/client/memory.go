@@ -34,13 +34,3 @@ func (cms *MemoryStore) FindByID(id string) (Client, error) {
 	}
 	return *cIns, nil
 }
-
-func (cms *MemoryStore) FindByUri(uri string) (Client, error) {
-	cms.mu.RLock()
-	defer cms.mu.RUnlock()
-	cIns, ok := cms.clients[uri]
-	if ok == false {
-		return Client{}, ErrorNotFound
-	}
-	return *cIns, nil
-}

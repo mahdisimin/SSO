@@ -1,6 +1,9 @@
 package client
 
 import (
+	"SSO/apperr"
+	"slices"
+
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -11,10 +14,14 @@ const (
 	TypePublic       TypeClient = "public"
 )
 
+var (
+	ErrorNotFound = apperr.NewError("client Not Found", apperr.KindNotFound, nil)
+	ErrorExists   = apperr.NewError("client already exists", apperr.KindConflict, nil)
+)
+
 type Store interface {
-	Create(c Client) error
+	Create(c *Client) error
 	FindByID(id string) (Client, error)
-	FindByUri(uri string) (Client, error)
 }
 
 type Client struct {
@@ -46,5 +53,26 @@ func NewClient(id, name, secret string, redirectUris []string, clientType TypeCl
 		RedirectUris: redirectUris,
 		Type:         clientType,
 	}, nil
+
+}
+
+func (c *Client) CheckSecret(secret string) bool {
+	if c.Type == TypePublic {
+		return false
+	}
+	if err := bcrypt.CompareHashAndPassword([]byte(c.SecretHash), []byte(secret)); err != nil {
+		return false
+	}
+	return true
+}
+
+func (c *Client) AllowRedirect(clientUri string) bool {
+	//for _ , uri := range c.RedirectUris {
+	//	if clientUri == uri {
+	//		return true
+	//	}
+	//}
+	//return false
+	return slices.Contains(c.RedirectUris, clientUri)
 
 }
