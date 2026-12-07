@@ -58,6 +58,9 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 			}
 			urlIns.RawQuery = q.Encode()
 			urlString := urlIns.String()
+			c.Logger().Warn("invalid request",
+				logevent.KeyEvent, logevent.ValidationFailed,
+				logevent.KeyError, errValidate)
 			return c.Redirect(http.StatusFound, urlString)
 		}
 		return c.HTML(http.StatusOK, "mmad")
