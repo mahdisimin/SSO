@@ -7,6 +7,7 @@ import (
 	"SSO/logevent"
 	"SSO/services/client"
 	"bytes"
+	"errors"
 	"html/template"
 	"net/http"
 
@@ -42,6 +43,10 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 				return errTmp
 			}
 			return c.HTML(status, buf.String())
+		}
+		if errValidate := clnSvc.ValidateReq(req.ResponseType, req.Scope); errValidate != nil {
+			OauthErr := svcErrToOathErr(errValidate)
+			_ = OauthErr
 		}
 		return c.HTML(http.StatusOK, "OK")
 	}
