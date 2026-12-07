@@ -46,3 +46,17 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 		return c.HTML(http.StatusOK, "OK")
 	}
 }
+
+func svcErrToOathErr(svcErr error) string {
+	switch {
+	case errors.Is(svcErr, client.ErrInvalidRequest):
+		return "invalid_request"
+	case errors.Is(svcErr, client.ErrUnsupportedResponseType):
+		return "unsupported_response_type"
+	case errors.Is(svcErr, client.ErrInvalidScope):
+		return "invalid_scope"
+	default:
+		return "server_error"
+	}
+
+}
