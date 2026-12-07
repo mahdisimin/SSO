@@ -19,7 +19,7 @@ type AuthorizeRequest struct {
 	RedirectURI  string `query:"redirect_uri"`
 	State        string `query:"state"`
 	Scope        string `query:"scope"`
-	nonce        string `query:"nonce"`
+	Nonce        string `query:"nonce"`
 }
 
 func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo.HandlerFunc {
