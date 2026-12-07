@@ -10,6 +10,7 @@ import (
 	"errors"
 	"html/template"
 	"net/http"
+	"net/url"
 
 	"github.com/labstack/echo/v5"
 )
@@ -27,7 +28,6 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 	return func(c *echo.Context) error {
 		var req AuthorizeRequest
 		if err := c.Bind(&req); err != nil {
-			println("123456")
 			return err
 		}
 		if errAuth := clnSvc.Authorize(req.ClientID, req.RedirectURI); errAuth != nil {
@@ -46,9 +46,21 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 		}
 		if errValidate := clnSvc.ValidateReq(req.ResponseType, req.Scope); errValidate != nil {
 			OauthErr := svcErrToOathErr(errValidate)
-			_ = OauthErr
+			urlIns, errPars := url.Parse(req.RedirectURI)
+			if errPars != nil {
+				return errPars
+			}
+			q := urlIns.Query()
+			q.Set("error", OauthErr)
+			q.Set("error_description", errValidate.Error())
+			if req.State != "" {
+				q.Set("state", req.State)
+			}
+			urlIns.RawQuery = q.Encode()
+			urlString := urlIns.String()
+			return c.Redirect(http.StatusFound, urlString)
 		}
-		return c.HTML(http.StatusOK, "OK")
+		return c.HTML(http.StatusOK, "mmad")
 	}
 }
 
