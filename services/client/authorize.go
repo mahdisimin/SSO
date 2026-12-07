@@ -15,6 +15,7 @@ var (
 	ErrInvalid                 = apperr.NewError("client is not valid", apperr.KindInvalid, nil)
 	ErrUnsupportedResponseType = apperr.NewError("unsupported response type", apperr.KindInvalid, nil)
 	ErrInvalidScope            = apperr.NewError("invalid scope", apperr.KindInvalid, nil)
+	ErrInvalidRequest          = apperr.NewError("invalid request", apperr.KindInvalid, nil)
 )
 
 func NewClnService(clnStore Store) *ClnSvc {
@@ -34,7 +35,7 @@ func (c *ClnSvc) Authorize(clientId, redirectUri string) error {
 
 func (c *ClnSvc) ValidateReq(resType, scope string) error {
 	if resType == "" {
-		return fmt.Errorf("response type is empty : %w", ErrUnsupportedResponseType)
+		return fmt.Errorf("response type is empty : %w", ErrInvalidRequest)
 	}
 	if resType != "code" {
 		return fmt.Errorf("response type is invalid : %w", ErrUnsupportedResponseType)
