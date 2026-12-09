@@ -62,6 +62,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 				if errTmp := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{
 					Username: loginReq.Username,
 					Error:    user.ErrInvalidCredentials.Error(),
+					ReturnTo: loginReq.ReturnTo,
 				}); errTmp != nil {
 					return errTmp
 				}
