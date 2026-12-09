@@ -61,7 +61,6 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 				c.Logger().Warn("invalid session",
 					logevent.KeyEvent, logevent.AuthorizationFailed,
 					logevent.KeyError, errKind)
-				//TODO : Add query parameter return_to
 				q := url.Values{}
 
 				q.Set("return_to", c.Request().URL.RequestURI())
