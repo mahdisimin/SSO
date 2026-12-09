@@ -30,7 +30,6 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 	return func(c *echo.Context) error {
 		var req AuthorizeRequest
 		if err := c.Bind(&req); err != nil {
-			println("123456")
 			return err
 		}
 		if errAuth := clnSvc.Authorize(req.ClientID, req.RedirectURI); errAuth != nil {
@@ -49,7 +48,22 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 		}
 		if errValidate := clnSvc.ValidateReq(req.ResponseType, req.Scope); errValidate != nil {
 			OauthErr := svcErrToOathErr(errValidate)
-			_ = OauthErr
+			urlIns, errPars := url.Parse(req.RedirectURI)
+			if errPars != nil {
+				return errPars
+			}
+			q := urlIns.Query()
+			q.Set("error", OauthErr)
+			q.Set("error_description", errValidate.Error())
+			if req.State != "" {
+				q.Set("state", req.State)
+			}
+			urlIns.RawQuery = q.Encode()
+			urlString := urlIns.String()
+			c.Logger().Warn("invalid request",
+				logevent.KeyEvent, logevent.ValidationFailed,
+				logevent.KeyError, errValidate)
+			return c.Redirect(http.StatusFound, urlString)
 		}
 		cookieIns, errCookie := c.Cookie(auth.CookieName)
 		if errCookie != nil {

@@ -25,6 +25,7 @@ const (
 	SessionValidationFailed = "session_validation_failed"
 	SendResponseFailed      = "send_response_failed"
 	AuthorizationFailed     = "authorization_failed"
+	ValidationFailed        = "validation_failed"
 	UnsafeReturnUri
 )
 
