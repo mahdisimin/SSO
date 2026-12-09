@@ -25,7 +25,7 @@ type AuthorizeRequest struct {
 	Nonce        string `query:"nonce"`
 }
 
-func ClientAuthorizeHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, tmpl *template.Template) echo.HandlerFunc {
+func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, tmpl *template.Template) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var req AuthorizeRequest
 		if err := c.Bind(&req); err != nil {
