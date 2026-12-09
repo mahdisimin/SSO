@@ -44,3 +44,14 @@ func (l LoginRequest) Validate() error {
 
 	return nil
 }
+
+func (l LoginRequest) ValidateReturnURL() bool {
+	returnToUrl, errPars := url.Parse(l.ReturnTo)
+	if errPars != nil {
+		return false
+	}
+	if returnToUrl.Scheme != "" || returnToUrl.Host != "" || returnToUrl.Path != "/authorize" {
+		return false
+	}
+	return true
+}
