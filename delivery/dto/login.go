@@ -1,10 +1,14 @@
 package dto
 
-import "strings"
+import (
+	"net/url"
+	"strings"
+)
 
 type LoginRequest struct {
 	Username string `form:"username"`
 	Password string `form:"password"`
+	ReturnTo string `form:"return_to"`
 }
 
 type LoginPage struct {

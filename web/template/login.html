@@ -1,7 +1,7 @@
 <form method="post" action="/login">
     <input name="username" value="{{.Username}}">
     <input name="password" type="password" >
-    <input name="redirect_uri" type="hidden" value="{{.RedirectUri}}">
+    <input name="return_to" type="hidden" value="{{.ReturnTo}}">
     <button>login</button>
     {{if .Error}}<p>{{.Error}}</p>{{end}}
 </form>
