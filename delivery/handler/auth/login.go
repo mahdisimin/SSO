@@ -22,7 +22,8 @@ const CookieName = "SSO_session"
 func LoginPageHandler(tmpl *template.Template) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var buf bytes.Buffer
-		if err := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{}); err != nil {
+		redirectUri := c.QueryParam("return_to")
+		if err := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{RedirectUri: redirectUri}); err != nil {
 			return err
 		}
 		return c.HTML(http.StatusOK, buf.String())
