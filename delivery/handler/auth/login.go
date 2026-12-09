@@ -17,7 +17,7 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-const cookieName = "SSO_session"
+const CookieName = "SSO_session"
 
 func LoginPageHandler(tmpl *template.Template) echo.HandlerFunc {
 	return func(c *echo.Context) error {
@@ -71,7 +71,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 
 		}
 		c.SetCookie(&http.Cookie{
-			Name:     cookieName,
+			Name:     CookieName,
 			Value:    sessionIns.ID,
 			Path:     "/",
 			MaxAge:   int(time.Until(sessionIns.ExpiresAt).Seconds()),

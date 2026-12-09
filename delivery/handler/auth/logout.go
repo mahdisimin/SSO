@@ -11,7 +11,7 @@ import (
 
 func LogoutHandler(authSvc auth.AuthService, cfg config.Config) echo.HandlerFunc {
 	return func(c *echo.Context) error {
-		cookieIns, errCookie := c.Cookie(cookieName)
+		cookieIns, errCookie := c.Cookie(CookieName)
 		if errCookie != nil {
 			return c.Redirect(http.StatusSeeOther, "/login")
 		}
@@ -20,7 +20,7 @@ func LogoutHandler(authSvc auth.AuthService, cfg config.Config) echo.HandlerFunc
 			return errLogout
 		}
 		c.SetCookie(&http.Cookie{
-			Name:     cookieName,
+			Name:     CookieName,
 			Value:    sessionID,
 			Path:     "/",
 			MaxAge:   -1,

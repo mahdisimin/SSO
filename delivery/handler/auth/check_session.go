@@ -17,7 +17,7 @@ import (
 func CheckSessionHandler(auth auth.AuthService, tmpl *template.Template) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var buf bytes.Buffer
-		cookieIns, errCookie := c.Cookie(cookieName)
+		cookieIns, errCookie := c.Cookie(CookieName)
 		if errCookie != nil {
 			return c.Redirect(http.StatusFound, "/login") //Check if cookie does not exist , then user will be redirected to login page
 		}
