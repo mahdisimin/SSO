@@ -3,8 +3,10 @@ package client
 import (
 	"SSO/apperr"
 	"SSO/delivery/dto"
+	"SSO/delivery/handler/auth"
 	"SSO/delivery/httperr"
 	"SSO/logevent"
+	authSvc "SSO/services/auth"
 	"SSO/services/client"
 	"bytes"
 	"errors"
@@ -23,7 +25,7 @@ type AuthorizeRequest struct {
 	Nonce        string `query:"nonce"`
 }
 
-func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo.HandlerFunc {
+func ClientAuthorizeHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, tmpl *template.Template) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var req AuthorizeRequest
 		if err := c.Bind(&req); err != nil {
@@ -56,8 +58,14 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 		if _, err := authSvc.CheckSession(sessionID); err != nil {
 			errKind := apperr.KindOf(err)
 			if errKind == apperr.KindUnauthorized {
+				c.Logger().Warn("invalid session",
+					logevent.KeyEvent, logevent.AuthorizationFailed,
+					logevent.KeyError, errKind)
 				return c.Redirect(http.StatusFound, "/login")
 			}
+			c.Logger().Error("Internal server error",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, errKind)
 			return err
 		}
 		return c.HTML(http.StatusOK, "OK")
