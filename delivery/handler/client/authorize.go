@@ -61,7 +61,12 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 				c.Logger().Warn("invalid session",
 					logevent.KeyEvent, logevent.AuthorizationFailed,
 					logevent.KeyError, errKind)
-				return c.Redirect(http.StatusFound, "/login")
+				//TODO : Add query parameter return_to
+				q := url.Values{}
+
+				q.Set("return_to", c.Request().URL.RequestURI())
+				return c.Redirect(http.StatusFound, "/login?"+q.Encode())
+
 			}
 			c.Logger().Error("Internal server error",
 				logevent.KeyEvent, logevent.AuthorizationFailed,
