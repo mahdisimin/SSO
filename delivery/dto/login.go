@@ -8,9 +8,9 @@ type LoginRequest struct {
 }
 
 type LoginPage struct {
-	Username    string
-	RedirectUri string
-	Error       string
+	Username string
+	ReturnTo string
+	Error    string
 }
 
 type MePage struct {
