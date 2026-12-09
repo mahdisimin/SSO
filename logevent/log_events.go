@@ -26,7 +26,7 @@ const (
 	SendResponseFailed      = "send_response_failed"
 	AuthorizationFailed     = "authorization_failed"
 	ValidationFailed        = "validation_failed"
-	UnsafeReturnUri
+	UnsafeReturnUri         = "unsafe_return_uri"
 )
 
 // Events — load balancer.
