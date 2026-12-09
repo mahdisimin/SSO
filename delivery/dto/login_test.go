@@ -11,11 +11,11 @@ func TestLoginRequest_Validate(t *testing.T) {
 		request LoginRequest
 		wantErr bool
 	}{
-		{"valid", LoginRequest{"mahdi", "1234"}, false},
-		{"empty username", LoginRequest{"", "1234"}, true},
-		{"spaces only", LoginRequest{"   ", "1234"}, true},
-		{"empty password", LoginRequest{"mahdi", ""}, true},
-		{"password too long", LoginRequest{"mahdi", strings.Repeat("a", 73)}, true},
+		{"valid", LoginRequest{"mahdi", "1234", "/auhtorize"}, false},
+		{"empty username", LoginRequest{"", "1234", "/auhtorize"}, true},
+		{"spaces only", LoginRequest{"   ", "1234", "/auhtorize"}, true},
+		{"empty password", LoginRequest{"mahdi", "", "/auhtorize"}, true},
+		{"password too long", LoginRequest{"mahdi", strings.Repeat("a", 73), "/auhtorize"}, true},
 	}
 
 	for _, tt := range tests {
