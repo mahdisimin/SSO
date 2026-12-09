@@ -48,6 +48,18 @@ func ClientAuthorizeHandler(clnSvc *client.ClnSvc, tmpl *template.Template) echo
 			OauthErr := svcErrToOathErr(errValidate)
 			_ = OauthErr
 		}
+		cookieIns, errCookie := c.Cookie(auth.CookieName)
+		if errCookie != nil {
+			return errCookie
+		}
+		sessionID := cookieIns.Value
+		if _, err := authSvc.CheckSession(sessionID); err != nil {
+			errKind := apperr.KindOf(err)
+			if errKind == apperr.KindUnauthorized {
+				return c.Redirect(http.StatusFound, "/login")
+			}
+			return err
+		}
 		return c.HTML(http.StatusOK, "OK")
 	}
 }
