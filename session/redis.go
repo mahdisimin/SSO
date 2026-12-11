@@ -35,14 +35,16 @@ func (r *Redis) Create(session Session) error {
 	if time.Until(session.ExpiresAt) < 0 {
 		return ErrExpired
 	}
-	if err := r.Client.Set(r.Ctx, session.ID, sessionJson, time.Until(session.ExpiresAt)).Err(); err != nil {
+	RedisKey := AddPrefix(session.ID)
+	if err := r.Client.Set(r.Ctx, RedisKey, sessionJson, time.Until(session.ExpiresAt)).Err(); err != nil {
 		return err
 	}
 	return nil
 
 }
 func (r *Redis) Get(sessionID string) (Session, error) {
-	sessionJsn, errGet := r.Client.Get(r.Ctx, sessionID).Result()
+	RedisKey := AddPrefix(sessionID)
+	sessionJsn, errGet := r.Client.Get(r.Ctx, RedisKey).Result()
 	if errGet != nil {
 		if errors.Is(errGet, redis.Nil) {
 			return Session{}, ErrNotFound
@@ -56,9 +58,14 @@ func (r *Redis) Get(sessionID string) (Session, error) {
 	return sessionIns, nil
 }
 
-func (r *Redis) Delete(ID string) error {
-	if err := r.Client.Del(r.Ctx, ID).Err(); err != nil {
+func (r *Redis) Delete(sessionID string) error {
+	RedisKey := AddPrefix(sessionID)
+	if err := r.Client.Del(r.Ctx, RedisKey).Err(); err != nil {
 		return err
 	}
 	return nil
+}
+
+func AddPrefix(key string) string {
+	return "sso:session:" + key
 }
