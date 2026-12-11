@@ -39,7 +39,7 @@ func (r *Redis) Create(session Session) error {
 	if err := r.Client.Set(r.Ctx, RedisKey, sessionJson, time.Until(session.ExpiresAt)).Err(); err != nil {
 		return err
 	}
-	return nilses
+	return nil
 
 }
 func (r *Redis) Get(sessionID string) (Session, error) {
