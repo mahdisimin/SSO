@@ -77,8 +77,9 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 			return c.Redirect(http.StatusFound, "/login?"+q.Encode())
 		}
 		sessionID := cookieIns.Value
-		if _, err := authSvc.CheckSession(sessionID); err != nil {
-			errKind := apperr.KindOf(err)
+		userIns, errCheckSSession := authSvc.CheckSession(sessionID)
+		if errCheckSSession != nil {
+			errKind := apperr.KindOf(errCheckSSession)
 			if errKind == apperr.KindUnauthorized {
 				c.Logger().Warn("invalid session",
 					logevent.KeyEvent, logevent.AuthorizationFailed,
