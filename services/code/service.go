@@ -33,5 +33,5 @@ func (s *CodeService) SaveCode(userID, clientID, redirectURI, scope, nonce strin
 	if errCreate := s.codeStore.Create(keyCodeHash, codeIns); errCreate != nil {
 		return "", errCreate
 	}
-	return keyCodeHash, nil
+	return keyCode, nil
 }
