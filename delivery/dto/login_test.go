@@ -26,3 +26,25 @@ func TestLoginRequest_Validate(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateReturnURL(t *testing.T) {
+	tests := []struct {
+		name        string
+		request     LoginRequest
+		returnValue bool
+	}{
+		{"valid", LoginRequest{"", "", "/authorize?client_id=x"}, true},
+		{"valid", LoginRequest{"", "", ""}, false},
+		{"valid", LoginRequest{"", "", "/me"}, false},
+		{"valid", LoginRequest{"", "", "//evil.com/authorize"}, false},
+		{"valid", LoginRequest{"", "", "https://evil.com/authorize"}, false},
+		{"valid", LoginRequest{"", "", "/\\evil.com"}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if ok := tt.request.ValidateReturnURL(); ok != tt.returnValue {
+				t.Errorf("LoginRequest.ValidateReturnURL() = %v, want %v", ok, tt.returnValue)
+			}
+		})
+	}
+}
