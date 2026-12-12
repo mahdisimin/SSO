@@ -92,8 +92,8 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 			}
 			c.Logger().Error("Internal server error",
 				logevent.KeyEvent, logevent.AuthorizationFailed,
-				logevent.KeyError, errKind)
-			return err
+				logevent.KeyError, errCheckSSession)
+			return errCheckSSession
 		}
 		return c.HTML(http.StatusOK, "OK")
 	}
