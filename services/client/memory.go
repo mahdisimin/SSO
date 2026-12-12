@@ -1,0 +1,36 @@
+package client
+
+import (
+	"sync"
+)
+
+type MemoryStore struct {
+	clients map[string]*Client
+	mu      sync.RWMutex
+}
+
+func NewMemoryStore() *MemoryStore {
+	return &MemoryStore{
+		clients: make(map[string]*Client),
+	}
+}
+
+func (cms *MemoryStore) Create(c *Client) error {
+	cms.mu.Lock()
+	defer cms.mu.Unlock()
+	if _, ok := cms.clients[c.ID]; ok == true {
+		return ErrorExists
+	}
+	cms.clients[c.ID] = c
+	return nil
+}
+
+func (cms *MemoryStore) FindByID(id string) (Client, error) {
+	cms.mu.RLock()
+	defer cms.mu.RUnlock()
+	cIns, ok := cms.clients[id]
+	if ok == false {
+		return Client{}, ErrorNotFound
+	}
+	return *cIns, nil
+}

@@ -1,14 +1,19 @@
 package dto
 
-import "strings"
+import (
+	"net/url"
+	"strings"
+)
 
 type LoginRequest struct {
 	Username string `form:"username"`
 	Password string `form:"password"`
+	ReturnTo string `form:"return_to"`
 }
 
 type LoginPage struct {
 	Username string
+	ReturnTo string
 	Error    string
 }
 
@@ -42,4 +47,15 @@ func (l LoginRequest) Validate() error {
 	}
 
 	return nil
+}
+
+func (l LoginRequest) ValidateReturnURL() bool {
+	returnToUrl, errPars := url.Parse(l.ReturnTo)
+	if errPars != nil {
+		return false
+	}
+	if returnToUrl.Scheme != "" || returnToUrl.Host != "" || returnToUrl.Path != "/authorize" {
+		return false
+	}
+	return true
 }

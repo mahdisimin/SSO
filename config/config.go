@@ -22,6 +22,18 @@ type Config struct {
 	InstanceID    string
 	LbPort        string
 	LbBackends    string
+
+	ClientNoteId          string
+	ClientNoteName        string
+	ClientNoteSecret      string
+	ClientNoteRedirectUri []string
+
+	ClientCalendarId          string
+	ClientCalendarName        string
+	ClientCalendarSecret      string
+	ClientCalendarRedirectUri []string
+
+	CodeTTL time.Duration
 }
 
 func getEnv(key, fallback string) string {
@@ -32,6 +44,7 @@ func getEnv(key, fallback string) string {
 }
 
 func Load() (Config, error) {
+
 	SSO_ISSUER := getEnv("SSO_ISSUER", "http://localhost:8080")
 	SSO_PORT := getEnv("SSO_PORT", "8080")
 	SSO_KEY_PATH := getEnv("SSO_KEY_PATH", "./secrets/signing.pem")
@@ -47,30 +60,69 @@ func Load() (Config, error) {
 	SSO_LB_PORT := getEnv("SSO_LB_PORT", "8080")
 	SSO_LB_BACKENDS := getEnv("SSO_LB_BACKENDS", "http://localhost:8081,http://localhost:8082")
 
+	SSO_CLIENT_NOTE_ID := getEnv("SSO_CLIENT_NOTES_ID", "")
+	SSO_CLIENT_NOTE_NAME := getEnv("SSO_CLIENT_NOTES_NAME", "")
+	SSO_CLIENT_NOTE_SECRET := getEnv("SSO_CLIENT_NOTES_SECRET", "")
+	SSO_CLIENT_NOTE_REDIRECT_URI := getEnv("SSO_CLIENT_NOTES_REDIRECT_URI", "")
+
+	SSO_CLIENT_CALENDAR_ID := getEnv("SSO_CLIENT_CALENDAR_ID", "")
+	SSO_CLIENT_CALENDAR_NAME := getEnv("SSO_CLIENT_CALENDAR_NAME", "")
+	SSO_CLIENT_CALENDAR_SECRET := getEnv("SSO_CLIENT_CALENDAR_SECRET", "")
+	SSO_CLIENT_CALENDAR_REDIRECT_URI := getEnv("SSO_CLIENT_CALENDAR_REDIRECT_URI", "")
+
+	SSO_CODE_TTL := getEnv("SSO_CODE_TTL", "60s")
+
 	SessionTTL, err := time.ParseDuration(SSO_SESSION_TTL)
 	if err != nil {
 		return Config{}, errors.New("invalid SSO_SESSION_TTL")
 
 	}
+
+	CodeTTL, errCodeTTL := time.ParseDuration(SSO_CODE_TTL)
+	if errCodeTTL != nil {
+		return Config{}, errors.New("invalid SSO_CODE_TTL")
+
+	}
+
 	ssoSecureBool, errorConv := strconv.ParseBool(SSO_COOKIE_SECURE)
 	if errorConv != nil {
 		return Config{}, errors.New("invalid SSO_COOKIE_SECURE")
 	}
 
+	var SsoClientNoteRedirectUriList []string
+	var SsoClientCalendarRedirectUriList []string
+
+	if SSO_CLIENT_NOTE_REDIRECT_URI != "" {
+		SsoClientNoteRedirectUriList = strings.Split(SSO_CLIENT_NOTE_REDIRECT_URI, ",")
+	}
+
+	if SSO_CLIENT_CALENDAR_REDIRECT_URI != "" {
+		SsoClientCalendarRedirectUriList = strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
+	}
+
 	config := Config{
-		IssuerAddress: SSO_ISSUER,
-		IssuerPort:    SSO_PORT,
-		KeyPath:       SSO_KEY_PATH,
-		TestUsername:  SSO_SEED_USERNAME,
-		TestPassword:  SSO_SEED_PASSWORD,
-		TestUserID:    SSO_SEED_USERID,
-		SessionTTL:    SessionTTL,
-		CookieSecure:  ssoSecureBool,
-		SessionStore:  SSO_SESSION_STORE,
-		RedisHost:     SSO_REDIS_ADDR,
-		InstanceID:    SSO_INSTANCE_ID,
-		LbPort:        SSO_LB_PORT,
-		LbBackends:    SSO_LB_BACKENDS,
+		IssuerAddress:             SSO_ISSUER,
+		IssuerPort:                SSO_PORT,
+		KeyPath:                   SSO_KEY_PATH,
+		TestUsername:              SSO_SEED_USERNAME,
+		TestPassword:              SSO_SEED_PASSWORD,
+		TestUserID:                SSO_SEED_USERID,
+		SessionTTL:                SessionTTL,
+		CookieSecure:              ssoSecureBool,
+		SessionStore:              SSO_SESSION_STORE,
+		RedisHost:                 SSO_REDIS_ADDR,
+		InstanceID:                SSO_INSTANCE_ID,
+		LbPort:                    SSO_LB_PORT,
+		LbBackends:                SSO_LB_BACKENDS,
+		ClientNoteId:              SSO_CLIENT_NOTE_ID,
+		ClientNoteName:            SSO_CLIENT_NOTE_NAME,
+		ClientNoteSecret:          SSO_CLIENT_NOTE_SECRET,
+		ClientNoteRedirectUri:     SsoClientNoteRedirectUriList,
+		ClientCalendarId:          SSO_CLIENT_CALENDAR_ID,
+		ClientCalendarName:        SSO_CLIENT_CALENDAR_NAME,
+		ClientCalendarSecret:      SSO_CLIENT_CALENDAR_SECRET,
+		ClientCalendarRedirectUri: SsoClientCalendarRedirectUriList,
+		CodeTTL:                   CodeTTL,
 	}
 	return config, nil
 }

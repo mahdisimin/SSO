@@ -21,8 +21,13 @@ const (
 	SessionNotFound         = "session_not_found"
 	SessionUserMissing      = "session_user_missing"
 	SeedUserIDEmpty         = "seed_user_id_empty"
+	SeedClientEmpty         = "seed_client_id_empty"
 	SessionValidationFailed = "session_validation_failed"
 	SendResponseFailed      = "send_response_failed"
+	AuthorizationFailed     = "authorization_failed"
+	ValidationFailed        = "validation_failed"
+	UnsafeReturnUri         = "unsafe_return_uri"
+	GenerateTempCodeFailed  = "generate_temp_code_failed"
 )
 
 // Events — load balancer.

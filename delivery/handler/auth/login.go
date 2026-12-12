@@ -17,12 +17,13 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-const cookieName = "SSO_session"
+const CookieName = "SSO_session"
 
 func LoginPageHandler(tmpl *template.Template) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var buf bytes.Buffer
-		if err := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{}); err != nil {
+		returnTo := c.QueryParam("return_to")
+		if err := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{ReturnTo: returnTo}); err != nil {
 			return err
 		}
 		return c.HTML(http.StatusOK, buf.String())
@@ -41,6 +42,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 			if errTmp := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{
 				Username: loginReq.Username,
 				Error:    user.ErrInvalidCredentials.Error(),
+				ReturnTo: loginReq.ReturnTo,
 			}); errTmp != nil {
 				return errTmp
 			}
@@ -60,6 +62,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 				if errTmp := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{
 					Username: loginReq.Username,
 					Error:    user.ErrInvalidCredentials.Error(),
+					ReturnTo: loginReq.ReturnTo,
 				}); errTmp != nil {
 					return errTmp
 				}
@@ -71,7 +74,7 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 
 		}
 		c.SetCookie(&http.Cookie{
-			Name:     cookieName,
+			Name:     CookieName,
 			Value:    sessionIns.ID,
 			Path:     "/",
 			MaxAge:   int(time.Until(sessionIns.ExpiresAt).Seconds()),
@@ -79,8 +82,16 @@ func LoginHandler(auth auth.AuthService, conf config.Config, tmpl *template.Temp
 			HttpOnly: true,
 			SameSite: http.SameSiteLaxMode,
 		})
+
 		c.Logger().Info("login success",
 			logevent.KeyEvent, logevent.LoginSucceeded,
+			logevent.KeyUsername, loginReq.Username)
+
+		if ok := loginReq.ValidateReturnURL(); ok == true {
+			return c.Redirect(http.StatusSeeOther, loginReq.ReturnTo)
+		}
+		c.Logger().Info("unsafe URL has been passed",
+			logevent.KeyEvent, logevent.UnsafeReturnUri,
 			logevent.KeyUsername, loginReq.Username)
 		return c.Redirect(http.StatusSeeOther, "/me")
 	}

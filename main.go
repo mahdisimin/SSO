@@ -7,6 +7,8 @@ import (
 	"SSO/logevent"
 	"SSO/services"
 	"SSO/services/auth"
+	"SSO/services/client"
+	"SSO/services/code"
 	"SSO/session"
 	"SSO/user"
 	"html/template"
@@ -42,9 +44,16 @@ func main() {
 	jwk := keys.NewJWK(rsaKey.PublicKey, Kid)
 	jwks := keys.JWKs{Keys: []keys.JWK{*jwk}}
 
-	DBStore := user.NewMemoryStore()
-
-	memoryStore := newMemoryStore(cfg)
+	UserDBStore := user.NewMemoryStore()
+	ClientDBStore := client.NewMemoryStore()
+	memoryStore := newMemorySessionStore(cfg)
+	codeRedisClient := redis.NewClient(&redis.Options{
+		Addr:     cfg.RedisHost,
+		Password: "",
+		DB:       0,
+	},
+	)
+	codeStore := code.NewRedisStore(codeRedisClient)
 
 	if cfg.TestUsername != "" && cfg.TestPassword != "" {
 		NewUser := user.NewUser(cfg.TestUsername, "Test@gmail.com", cfg.TestPassword)
@@ -54,20 +63,49 @@ func main() {
 			logger.Warn("seed user id is empty",
 				logevent.KeyEvent, logevent.SeedUserIDEmpty)
 		}
-		if err := DBStore.Create(NewUser); err != nil {
+		if err := UserDBStore.Create(NewUser); err != nil {
 			log.Fatal("error on create user : ", err)
+		}
+	}
+	if cfg.ClientNoteName == "" ||
+		cfg.ClientNoteSecret == "" ||
+		len(cfg.ClientNoteRedirectUri) == 0 ||
+		cfg.ClientNoteId == "" ||
+		cfg.ClientCalendarName == "" ||
+		cfg.ClientCalendarSecret == "" ||
+		len(cfg.ClientCalendarRedirectUri) == 0 ||
+		cfg.ClientCalendarId == "" {
+		logger.Warn("seed clients are empty",
+			logevent.KeyEvent, logevent.SeedClientEmpty)
+	} else {
+		Notepad, errNotepad := client.NewClient(cfg.ClientNoteId, cfg.ClientNoteName, cfg.ClientNoteSecret, cfg.ClientNoteRedirectUri, client.TypeConfidential)
+		if errNotepad != nil {
+			log.Fatal("error on create client : ", errNotepad)
+		}
+		Calendar, errCalendar := client.NewClient(cfg.ClientCalendarId, cfg.ClientCalendarName, cfg.ClientCalendarSecret, cfg.ClientCalendarRedirectUri, client.TypeConfidential)
+		if errCalendar != nil {
+			log.Fatal("error on create client : ", errNotepad)
+		}
+
+		if err := ClientDBStore.Create(Notepad); err != nil {
+			log.Fatal("error on create client : ", errNotepad)
+		}
+		if err := ClientDBStore.Create(Calendar); err != nil {
+			log.Fatal("error on create client : ", errNotepad)
 		}
 	}
 	tmpl, err := template.ParseGlob("web/template/*.html")
 	if err != nil {
 		log.Fatal("error on parsing templates : ", err)
 	}
-	auth := auth.NewAuthService(DBStore, memoryStore, cfg.SessionTTL)
-	router.RouteResolver(cfg, issuer, jwks, tmpl, auth, logger)
+	authIns := auth.NewAuthService(UserDBStore, memoryStore, cfg.SessionTTL)
+	clnIns := client.NewClnService(ClientDBStore)
+	codeIns := code.NewCodeService(codeStore)
+	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, clnIns, codeIns, logger)
 
 }
 
-func newMemoryStore(cfg config.Config) session.Store {
+func newMemorySessionStore(cfg config.Config) session.Store {
 	switch cfg.SessionStore {
 	case "redis":
 		{

@@ -2,9 +2,7 @@ package user
 
 import (
 	"SSO/apperr"
-	"crypto/rand"
-	"encoding/hex"
-	"strings"
+	"SSO/pkg"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -33,11 +31,11 @@ func NewUser(userName, email, Password string) User {
 	if err != nil {
 		panic(err)
 	}
-	id, err := generateSecureString()
+	id, err := pkg.GenerateSecureString()
 	if err != nil {
 		panic(err)
 	}
-	userName = normalizeUsername(userName)
+	userName = pkg.NormalizeString(userName)
 	return User{
 		ID:           id,
 		UserName:     userName,
@@ -52,21 +50,4 @@ func (u *User) CheckPassword(password string) error {
 		return err
 	}
 	return nil
-}
-
-func generateSecureString() (string, error) {
-	// Create a byte slice of 16 bytes
-	bytes := make([]byte, 16)
-
-	// Fill the slice with cryptographically secure random bytes
-	if _, err := rand.Read(bytes); err != nil {
-		return "", err
-	}
-
-	// Convert the 16 bytes to a 32-character hex string
-	return hex.EncodeToString(bytes), nil
-}
-
-func normalizeUsername(s string) string {
-	return strings.ToLower(strings.TrimSpace(s))
 }

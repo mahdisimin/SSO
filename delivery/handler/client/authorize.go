@@ -1,0 +1,136 @@
+package client
+
+import (
+	"SSO/apperr"
+	"SSO/config"
+	"SSO/delivery/dto"
+	"SSO/delivery/handler/auth"
+	"SSO/delivery/httperr"
+	"SSO/logevent"
+	authSvc "SSO/services/auth"
+	"SSO/services/client"
+	"SSO/services/code"
+	"bytes"
+	"errors"
+	"html/template"
+	"net/http"
+	"net/url"
+	"time"
+
+	"github.com/labstack/echo/v5"
+)
+
+type AuthorizeRequest struct {
+	ResponseType string `query:"response_type"`
+	ClientID     string `query:"client_id"`
+	RedirectURI  string `query:"redirect_uri"`
+	State        string `query:"state"`
+	Scope        string `query:"scope"`
+	Nonce        string `query:"nonce"`
+}
+
+func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, codeSvc *code.CodeService, tmpl *template.Template, cfg config.Config) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		var req AuthorizeRequest
+		if err := c.Bind(&req); err != nil {
+			return err
+		}
+
+		if errAuth := clnSvc.Authorize(req.ClientID, req.RedirectURI); errAuth != nil {
+			var buf bytes.Buffer
+			status := httperr.StatusOf(apperr.KindOf(errAuth))
+			c.Logger().Warn("invalid client",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, errAuth)
+			if errTmp := tmpl.ExecuteTemplate(&buf, "error.html", dto.ErrorPage{
+				"Invalid application requested to login please try again with valid client",
+			}); errTmp != nil {
+				return errTmp
+			}
+			return c.HTML(status, buf.String())
+		}
+
+		if errValidate := clnSvc.ValidateReq(req.ResponseType, req.Scope); errValidate != nil {
+			OauthErr := svcErrToOathErr(errValidate)
+			urlIns, errPars := url.Parse(req.RedirectURI)
+			if errPars != nil {
+				return errPars
+			}
+			q := urlIns.Query()
+			q.Set("error", OauthErr)
+			q.Set("error_description", errValidate.Error())
+			if req.State != "" {
+				q.Set("state", req.State)
+			}
+			urlIns.RawQuery = q.Encode()
+			urlString := urlIns.String()
+			c.Logger().Warn("invalid request",
+				logevent.KeyEvent, logevent.ValidationFailed,
+				logevent.KeyError, errValidate)
+			return c.Redirect(http.StatusFound, urlString)
+		}
+		cookieIns, errCookie := c.Cookie(auth.CookieName)
+		if errCookie != nil {
+			c.Logger().Warn("invalid session",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, errCookie)
+
+			q := url.Values{}
+
+			q.Set("return_to", c.Request().URL.RequestURI())
+			return c.Redirect(http.StatusFound, "/login?"+q.Encode())
+		}
+		sessionID := cookieIns.Value
+		userIns, errCheckSSession := authSvc.CheckSession(sessionID)
+		if errCheckSSession != nil {
+			errKind := apperr.KindOf(errCheckSSession)
+			if errKind == apperr.KindUnauthorized {
+				c.Logger().Warn("invalid session",
+					logevent.KeyEvent, logevent.AuthorizationFailed,
+					logevent.KeyError, errKind)
+				q := url.Values{}
+
+				q.Set("return_to", c.Request().URL.RequestURI())
+				return c.Redirect(http.StatusFound, "/login?"+q.Encode())
+
+			}
+			c.Logger().Error("Internal server error",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, errCheckSSession)
+			return errCheckSSession
+		}
+		keyCode, ErrSaveCode := codeSvc.SaveCode(userIns.ID, req.ClientID, req.RedirectURI, req.Scope, req.Nonce, time.Now().Add(cfg.CodeTTL))
+		if ErrSaveCode != nil {
+			c.Logger().Error("Internal server error",
+				logevent.KeyEvent, logevent.GenerateTempCodeFailed,
+				logevent.KeyError, ErrSaveCode)
+			return ErrSaveCode
+		}
+		urlIns, errPars := url.Parse(req.RedirectURI)
+		if errPars != nil {
+			return errPars
+		}
+		q := urlIns.Query()
+		q.Set("code", keyCode)
+		if req.State != "" {
+			q.Set("state", req.State)
+		}
+		urlIns.RawQuery = q.Encode()
+		urlString := urlIns.String()
+		return c.Redirect(http.StatusFound, urlString)
+	}
+}
+
+func svcErrToOathErr(svcErr error) string {
+	switch {
+	case errors.Is(svcErr, client.ErrInvalidRequest):
+		return "invalid_request"
+	case errors.Is(svcErr, client.ErrUnsupportedResponseType):
+		return "unsupported_response_type"
+	case errors.Is(svcErr, client.ErrInvalidScope):
+		return "invalid_scope"
+	default:
+		return "server_error"
+	}
+
+}
