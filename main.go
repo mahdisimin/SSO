@@ -8,6 +8,7 @@ import (
 	"SSO/services"
 	"SSO/services/auth"
 	"SSO/services/client"
+	"SSO/services/code"
 	"SSO/session"
 	"SSO/user"
 	"html/template"
@@ -45,7 +46,14 @@ func main() {
 
 	UserDBStore := user.NewMemoryStore()
 	ClientDBStore := client.NewMemoryStore()
-	memoryStore := newMemoryStore(cfg)
+	memoryStore := newMemorySessionStore(cfg)
+	codeRedisClient := redis.NewClient(&redis.Options{
+		Addr:     cfg.RedisHost,
+		Password: "",
+		DB:       0,
+	},
+	)
+	codeStore := code.NewRedisStore(codeRedisClient)
 
 	if cfg.TestUsername != "" && cfg.TestPassword != "" {
 		NewUser := user.NewUser(cfg.TestUsername, "Test@gmail.com", cfg.TestPassword)
@@ -92,11 +100,12 @@ func main() {
 	}
 	authIns := auth.NewAuthService(UserDBStore, memoryStore, cfg.SessionTTL)
 	clnIns := client.NewClnService(ClientDBStore)
-	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, clnIns, logger)
+	codeIns := code.NewCodeService(codeStore)
+	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, clnIns, codeIns, logger)
 
 }
 
-func newMemoryStore(cfg config.Config) session.Store {
+func newMemorySessionStore(cfg config.Config) session.Store {
 	switch cfg.SessionStore {
 	case "redis":
 		{

@@ -32,6 +32,8 @@ type Config struct {
 	ClientCalendarName        string
 	ClientCalendarSecret      string
 	ClientCalendarRedirectUri []string
+
+	CodeExpiredAt time.Time
 }
 
 func getEnv(key, fallback string) string {
@@ -68,11 +70,20 @@ func Load() (Config, error) {
 	SSO_CLIENT_CALENDAR_SECRET := getEnv("SSO_CLIENT_CALENDAR_SECRET", "")
 	SSO_CLIENT_CALENDAR_REDIRECT_URI := getEnv("SSO_CLIENT_CALENDAR_REDIRECT_URI", "")
 
+	SSO_CODE_TTL := getEnv("SSO_CODE_TTL", "60s")
+
 	SessionTTL, err := time.ParseDuration(SSO_SESSION_TTL)
 	if err != nil {
 		return Config{}, errors.New("invalid SSO_SESSION_TTL")
 
 	}
+
+	CodeTTL, errCodeTTL := time.ParseDuration(SSO_CODE_TTL)
+	if errCodeTTL != nil {
+		return Config{}, errors.New("invalid SSO_CODE_TTL")
+
+	}
+
 	ssoSecureBool, errorConv := strconv.ParseBool(SSO_COOKIE_SECURE)
 	if errorConv != nil {
 		return Config{}, errors.New("invalid SSO_COOKIE_SECURE")
@@ -88,6 +99,7 @@ func Load() (Config, error) {
 	if SSO_CLIENT_CALENDAR_REDIRECT_URI != "" {
 		SsoClientCalendarRedirectUriList = strings.Split(SSO_CLIENT_CALENDAR_REDIRECT_URI, ",")
 	}
+
 	config := Config{
 		IssuerAddress:             SSO_ISSUER,
 		IssuerPort:                SSO_PORT,
@@ -110,6 +122,7 @@ func Load() (Config, error) {
 		ClientCalendarName:        SSO_CLIENT_CALENDAR_NAME,
 		ClientCalendarSecret:      SSO_CLIENT_CALENDAR_SECRET,
 		ClientCalendarRedirectUri: SsoClientCalendarRedirectUriList,
+		CodeExpiredAt:             time.Now().Add(CodeTTL),
 	}
 	return config, nil
 }

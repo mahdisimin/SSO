@@ -25,7 +25,7 @@ func NewCode(userID, ClientID, RedirectURI, Scope, Nonce string, expireAt time.T
 		RedirectURI: RedirectURI,
 		Scope:       Scope,
 		Nonce:       Nonce,
-		ExpiredAt:   expireAt,
+		ExpiredAt:   expireAt.Round(0),
 	}, nil
 
 }
@@ -36,14 +36,13 @@ func NewKeyCode() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	fmt.Println(len(strBytes))
 	StrBase64 := base64.RawURLEncoding.EncodeToString(strBytes)
 	fmt.Println(len(StrBase64))
 	return StrBase64, nil
 }
 
-func HashCode(rawCode string) (string, error) {
+func HashCode(rawCode string) string {
 	codeByte := sha256.Sum256([]byte(rawCode))
 	codeString := hex.EncodeToString(codeByte[:])
-	return codeString, nil
+	return codeString
 }

@@ -26,21 +26,14 @@ func TestNewCode(t *testing.T) {
 }
 
 func TestHashCode(t *testing.T) {
-	hashStrA, errA := HashCode("testa")
-	if errA != nil {
-		t.Fatal(errA)
-	}
-	hashStrA1, errA1 := HashCode("testa")
-	if errA1 != nil {
-		t.Fatal(errA1)
-	}
+	hashStrA := HashCode("testa")
+
+	hashStrA1 := HashCode("testa")
 	if hashStrA != hashStrA1 {
 		t.Errorf("HashCode expect %s, got %s", hashStrA, hashStrA1)
 	}
-	hashStrB, errB := HashCode("testb")
-	if errB != nil {
-		t.Fatal(errB)
-	}
+	hashStrB := HashCode("testb")
+
 	if hashStrB == hashStrA {
 		t.Errorf("HashCode expect new code to be different, got %s", hashStrA)
 	}

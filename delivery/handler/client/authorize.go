@@ -2,12 +2,14 @@ package client
 
 import (
 	"SSO/apperr"
+	"SSO/config"
 	"SSO/delivery/dto"
 	"SSO/delivery/handler/auth"
 	"SSO/delivery/httperr"
 	"SSO/logevent"
 	authSvc "SSO/services/auth"
 	"SSO/services/client"
+	"SSO/services/code"
 	"bytes"
 	"errors"
 	"html/template"
@@ -95,7 +97,25 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 				logevent.KeyError, errCheckSSession)
 			return errCheckSSession
 		}
-		return c.HTML(http.StatusOK, "OK")
+		keyCode, ErrSaveCode := codeSvc.SaveCode(userIns.ID, req.ClientID, req.RedirectURI, req.Scope, req.Nonce, cfg.CodeExpiredAt)
+		if ErrSaveCode != nil {
+			c.Logger().Error("Internal server error",
+				logevent.KeyEvent, logevent.GenerateTempCodeFailed,
+				logevent.KeyError, ErrSaveCode)
+			return ErrSaveCode
+		}
+		urlIns, errPars := url.Parse(req.RedirectURI)
+		if errPars != nil {
+			return errPars
+		}
+		q := urlIns.Query()
+		q.Set("code", keyCode)
+		if req.State != "" {
+			q.Set("state", req.State)
+		}
+		urlIns.RawQuery = q.Encode()
+		urlString := urlIns.String()
+		return c.Redirect(http.StatusFound, urlString)
 	}
 }
 
