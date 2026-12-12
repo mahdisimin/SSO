@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Error page</title>
+</head>
+<body>
+    <p>
+        درخواست ورود نا معتبر است. لطفا از طریق برنامه مجدد امتحان کنید
+    </p>
+    <hr>
+    {{if .Error}}<p>{{.Error}}</p>{{end}}
+</body>
+</html>

@@ -35,20 +35,21 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 		if err := c.Bind(&req); err != nil {
 			return err
 		}
+
 		if errAuth := clnSvc.Authorize(req.ClientID, req.RedirectURI); errAuth != nil {
 			var buf bytes.Buffer
 			status := httperr.StatusOf(apperr.KindOf(errAuth))
 			c.Logger().Warn("invalid client",
 				logevent.KeyEvent, logevent.AuthorizationFailed,
 				logevent.KeyError, errAuth)
-			if errTmp := tmpl.ExecuteTemplate(&buf, "login.html", dto.LoginPage{
-				Username: "",
-				Error:    errAuth.Error(),
+			if errTmp := tmpl.ExecuteTemplate(&buf, "error.html", dto.ErrorPage{
+				Error: errAuth.Error(),
 			}); errTmp != nil {
 				return errTmp
 			}
 			return c.HTML(status, buf.String())
 		}
+
 		if errValidate := clnSvc.ValidateReq(req.ResponseType, req.Scope); errValidate != nil {
 			OauthErr := svcErrToOathErr(errValidate)
 			urlIns, errPars := url.Parse(req.RedirectURI)
