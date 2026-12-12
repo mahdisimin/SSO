@@ -33,7 +33,7 @@ type Config struct {
 	ClientCalendarSecret      string
 	ClientCalendarRedirectUri []string
 
-	CodeExpiredAt time.Duration
+	CodeTTL time.Duration
 }
 
 func getEnv(key, fallback string) string {
@@ -122,7 +122,7 @@ func Load() (Config, error) {
 		ClientCalendarName:        SSO_CLIENT_CALENDAR_NAME,
 		ClientCalendarSecret:      SSO_CLIENT_CALENDAR_SECRET,
 		ClientCalendarRedirectUri: SsoClientCalendarRedirectUriList,
-		CodeExpiredAt:             CodeTTL,
+		CodeTTL:                   CodeTTL,
 	}
 	return config, nil
 }
