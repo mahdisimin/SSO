@@ -97,7 +97,7 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 				logevent.KeyError, errCheckSSession)
 			return errCheckSSession
 		}
-		keyCode, ErrSaveCode := codeSvc.SaveCode(userIns.ID, req.ClientID, req.RedirectURI, req.Scope, req.Nonce, cfg.CodeExpiredAt)
+		keyCode, ErrSaveCode := codeSvc.SaveCode(userIns.ID, req.ClientID, req.RedirectURI, req.Scope, req.Nonce, time.Now().Add(cfg.CodeTTL))
 		if ErrSaveCode != nil {
 			c.Logger().Error("Internal server error",
 				logevent.KeyEvent, logevent.GenerateTempCodeFailed,
