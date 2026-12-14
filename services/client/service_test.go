@@ -29,3 +29,5 @@ func TestClnSvc_ValidateReq(t *testing.T) {
 		})
 	}
 }
+
+func Test
