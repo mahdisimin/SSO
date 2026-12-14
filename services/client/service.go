@@ -54,8 +54,8 @@ func (c *ClnSvc) ValidateReq(resType, scope string) error {
 	return nil
 }
 
-func (c *ClnSvc) AuthenticateClient(id, secret string) error {
-	return errors.New("not implemented")
+func (c *ClnSvc) AuthenticateClient(id, secret string) (clientId string, err error) {
+	return "", errors.New("not implemented")
 }
 
 func validateScope(input, allowed []string) bool {
