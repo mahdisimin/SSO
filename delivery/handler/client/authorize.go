@@ -155,7 +155,8 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
 		secret := cmp.Or(secretBasic, secretForm)
 		cln, errAuth := clnSvc.AuthenticateClient(clientID, secret)
 		if errAuth != nil {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid_request"})
+			oAuthErr := svcErrToOathErr(errAuth)
+			return c.JSON(http.StatusUnauthorized, map[string]string{"error": oAuthErr})
 		}
 		return c.JSON(http.StatusOK, cln)
 	}
