@@ -40,6 +40,7 @@ func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JW
 		return c.String(http.StatusOK, "ok")
 	})
 	e.GET("/authorize", client.AuthorizeClientHandler(cln, &auth, code, tmpl, cfg))
+	e.POST("/token", client.AuthenticateClientHandler(cln))
 	log.Printf("server listening on port %s ... \n", cfg.IssuerPort)
 
 	log.Fatal(e.Start(":" + cfg.IssuerPort))

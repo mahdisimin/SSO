@@ -11,6 +11,7 @@ import (
 	"SSO/services/client"
 	"SSO/services/code"
 	"bytes"
+	"cmp"
 	"errors"
 	"html/template"
 	"net/http"
@@ -133,4 +134,25 @@ func svcErrToOathErr(svcErr error) string {
 		return "server_error"
 	}
 
+}
+
+func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		clientIDForm := c.FormValue("client_id")
+		secretForm := c.FormValue("secret")
+		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
+		if clientIDBasic == secretBasic || clientIDForm == secretForm {
+			return c.JSON(http.StatusBadRequest, "invalid_request")
+		}
+		if !ok && (secretForm == "" || clientIDForm == "") {
+			return c.JSON(http.StatusBadRequest, "invalid_request")
+		}
+		clientID := cmp.Or(clientIDBasic, clientIDForm)
+		secret := cmp.Or(secretBasic, secretForm)
+		cln, errAuth := clnSvc.AuthenticateClient(clientID, secret)
+		if errAuth != nil {
+			return errAuth
+		}
+		return c.JSON(http.StatusOK, cln)
+	}
 }
