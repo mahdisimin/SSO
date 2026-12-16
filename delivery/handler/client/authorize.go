@@ -43,7 +43,7 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 				logevent.KeyEvent, logevent.AuthorizationFailed,
 				logevent.KeyError, errAuth)
 			if errTmp := tmpl.ExecuteTemplate(&buf, "error.html", dto.ErrorPage{
-				"Invalid application requested to login please try again with valid client",
+				Error: "Invalid application requested to login please try again with valid client",
 			}); errTmp != nil {
 				return errTmp
 			}
