@@ -54,7 +54,14 @@ func (c *ClnSvc) ValidateReq(resType, scope string) error {
 }
 
 func (c *ClnSvc) AuthenticateClient(id, secret string) (client *Client, err error) {
-	return nil, errors.New("not implemented")
+	cln, errFindClientByID := c.clnStore.FindByID(id)
+	if errFindClientByID != nil {
+		return nil, ErrInvalidClient
+	}
+	if ok := cln.CheckSecret(secret); ok == false {
+		return nil, ErrInvalidClient
+	}
+	return &cln, nil
 }
 
 func validateScope(input, allowed []string) bool {
