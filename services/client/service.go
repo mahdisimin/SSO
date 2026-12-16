@@ -59,7 +59,7 @@ func (c *ClnSvc) AuthenticateClient(id, secret string) (client *Client, err erro
 		return nil, ErrInvalidClient
 	}
 	if ok := cln.CheckSecret(secret); ok == false {
-		return nil, ErrInvalidRequest
+		return nil, ErrInvalidClient
 	}
 	return &cln, nil
 }
