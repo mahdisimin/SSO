@@ -2,7 +2,6 @@ package client
 
 import (
 	"SSO/apperr"
-	"errors"
 	"fmt"
 	"slices"
 	"strings"
