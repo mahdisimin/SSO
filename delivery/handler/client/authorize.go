@@ -158,6 +158,6 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
 			oAuthErr := svcErrToOathErr(errAuth)
 			return c.JSON(httperr.StatusOf(apperr.KindOf(errAuth)), map[string]string{"error": oAuthErr})
 		}
-		return c.JSON(http.StatusOK, cln)
+		return c.JSON(http.StatusOK, map[string]string{"client_id": cln.ID})
 	}
 }
