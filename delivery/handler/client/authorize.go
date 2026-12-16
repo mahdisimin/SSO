@@ -139,13 +139,13 @@ func svcErrToOathErr(svcErr error) string {
 func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		clientIDForm := c.FormValue("client_id")
-		secretForm := c.FormValue("secret")
+		secretForm := c.FormValue("client_secret")
 		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
 		if clientIDBasic == clientIDForm || secretBasic == secretForm {
 			return c.JSON(http.StatusBadRequest, "invalid_request")
 		}
 		if !ok && (secretForm == "" || clientIDForm == "") {
-			return c.JSON(http.StatusBadRequest, "invalid_request 2")
+			return c.JSON(http.StatusBadRequest, "invalid_request")
 		}
 		clientID := cmp.Or(clientIDBasic, clientIDForm)
 		secret := cmp.Or(secretBasic, secretForm)
