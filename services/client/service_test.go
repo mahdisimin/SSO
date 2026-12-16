@@ -66,9 +66,9 @@ func TestClnSvc_AuthenticateClient(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.name == "confidential with correct secret" {
-				clientID, _ := tt.service.AuthenticateClient(tt.clientID, tt.secret)
-				if clientID != tt.clientID {
-					t.Errorf("clientID != clientID %v", clientID)
+				client, _ := tt.service.AuthenticateClient(tt.clientID, tt.secret)
+				if client.ID != tt.clientID {
+					t.Errorf("clientID != clientID %v", client.ID)
 				}
 			}
 			if _, err := tt.service.AuthenticateClient(tt.clientID, tt.secret); (err != nil) != tt.wantErr || !errors.Is(err, tt.sentinelErr) {
