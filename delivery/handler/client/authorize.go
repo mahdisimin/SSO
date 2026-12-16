@@ -130,6 +130,10 @@ func svcErrToOathErr(svcErr error) string {
 		return "unsupported_response_type"
 	case errors.Is(svcErr, client.ErrInvalidScope):
 		return "invalid_scope"
+	case errors.Is(svcErr, client.ErrInvalidRequest):
+		return "invalid_request"
+	case errors.Is(svcErr, client.ErrInvalidClient):
+		return "invalid_client"
 	default:
 		return "server_error"
 	}
@@ -142,16 +146,16 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
 		secretForm := c.FormValue("client_secret")
 		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
 		if clientIDBasic == clientIDForm || secretBasic == secretForm {
-			return c.JSON(http.StatusBadRequest, "invalid_request")
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid_request"})
 		}
 		if !ok && (secretForm == "" || clientIDForm == "") {
-			return c.JSON(http.StatusBadRequest, "invalid_request")
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid_request"})
 		}
 		clientID := cmp.Or(clientIDBasic, clientIDForm)
 		secret := cmp.Or(secretBasic, secretForm)
 		cln, errAuth := clnSvc.AuthenticateClient(clientID, secret)
 		if errAuth != nil {
-			return errAuth
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid_request"})
 		}
 		return c.JSON(http.StatusOK, cln)
 	}

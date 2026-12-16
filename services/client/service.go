@@ -16,7 +16,7 @@ var (
 	ErrUnsupportedResponseType = apperr.NewError("unsupported response type", apperr.KindInvalid, nil)
 	ErrInvalidScope            = apperr.NewError("invalid scope", apperr.KindInvalid, nil)
 	ErrInvalidRequest          = apperr.NewError("invalid request", apperr.KindInvalid, nil)
-	ErrInvalidClient           = apperr.NewError("invalid client", apperr.KindInvalid, nil)
+	ErrInvalidClient           = apperr.NewError("invalid client", apperr.KindUnauthorized, nil)
 )
 
 func NewClnService(clnStore Store) *ClnSvc {
@@ -59,7 +59,7 @@ func (c *ClnSvc) AuthenticateClient(id, secret string) (client *Client, err erro
 		return nil, ErrInvalidClient
 	}
 	if ok := cln.CheckSecret(secret); ok == false {
-		return nil, ErrInvalidClient
+		return nil, ErrInvalidRequest
 	}
 	return &cln, nil
 }
