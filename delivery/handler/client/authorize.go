@@ -142,7 +142,7 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
 		secretForm := c.FormValue("secret")
 		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
 		if clientIDBasic == clientIDForm || secretBasic == secretForm {
-			return c.JSON(http.StatusBadRequest, "invalid_request 1")
+			return c.JSON(http.StatusBadRequest, "invalid_request")
 		}
 		if !ok && (secretForm == "" || clientIDForm == "") {
 			return c.JSON(http.StatusBadRequest, "invalid_request 2")
