@@ -16,7 +16,7 @@ type CodeService struct {
 
 type Store interface {
 	Create(key string, code *Code) error
-	Get(code string) (*Code, error)
+	Consume(code string) (*Code, error)
 }
 
 func NewCodeService(store Store) *CodeService {

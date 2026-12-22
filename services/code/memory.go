@@ -22,7 +22,7 @@ func (s *MemoryStore) Create(key string, c *Code) error {
 	return nil
 }
 
-func (s *MemoryStore) Get(key string) (*Code, error) {
+func (s *MemoryStore) Consume(key string) (*Code, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	code, ok := s.clients[key]

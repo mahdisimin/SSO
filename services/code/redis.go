@@ -32,7 +32,7 @@ func (s *RedisStore) Create(key string, code *Code) error {
 	return nil
 }
 
-func (s *RedisStore) Get(code string) (*Code, error) {
+func (s *RedisStore) Consume(code string) (*Code, error) {
 	var codeStruct Code
 	RedisKey := addPrefix(code)
 	codStr, errGet := s.Client.Get(s.Ctx, RedisKey).Result()
