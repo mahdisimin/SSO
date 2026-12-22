@@ -1,6 +1,14 @@
 package code
 
-import "time"
+import (
+	"SSO/apperr"
+	"time"
+)
+
+var (
+	ErrExpired  = apperr.NewError("expired code", apperr.KindUnauthorized, nil)
+	ErrNotFound = apperr.NewError("not found Key Code", apperr.KindNotFound, nil)
+)
 
 type CodeService struct {
 	codeStore Store
