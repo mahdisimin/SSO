@@ -52,9 +52,9 @@ func TestMemoryStore_ConsumeNotExistedCode(t *testing.T) {
 	if err := memStore.Create("123456789", codeIns); err != nil {
 		t.Fatal(err)
 	}
-	_, errGet := memStore.Get("123456")
-	if errors.Is(errGet, ErrNotFound) {
-		t.Fatalf("need not found ErrNotFound but get: %s", codeIns)
+	codeIns2, errGet := memStore.Get("123456")
+	if !errors.Is(errGet, ErrNotFound) {
+		t.Fatalf("need not found ErrNotFound but get: %s", codeIns2)
 	}
 }
 
@@ -67,8 +67,8 @@ func TestMemoryStore_ConsumeExpiredCode(t *testing.T) {
 	if err := memStore.Create("123456789", codeIns); err != nil {
 		t.Fatal(err)
 	}
-	_, errGet := memStore.Get("123456")
-	if errors.Is(errGet, ErrNotFound) {
-		t.Fatalf("need not found ErrNotFound but get: %s", codeIns)
+	codeIns2, errGet := memStore.Get("123456")
+	if !errors.Is(errGet, ErrNotFound) {
+		t.Fatalf("need not found ErrNotFound but get: %s", codeIns2)
 	}
 }
