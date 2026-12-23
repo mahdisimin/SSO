@@ -19,6 +19,7 @@ func NewMemoryStore() *MemoryStore {
 func (s *MemoryStore) Create(key string, c *Code) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.clients[key] = c
 	return nil
 }
 
