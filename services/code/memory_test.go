@@ -67,7 +67,7 @@ func TestMemoryStore_ConsumeExpiredCode(t *testing.T) {
 	if err := memStore.Create("123456789", codeIns); err != nil {
 		t.Fatal(err)
 	}
-	codeIns2, errGet := memStore.Consume("123456")
+	codeIns2, errGet := memStore.Consume("123456789")
 	if !errors.Is(errGet, ErrNotFound) {
 		t.Fatalf("need not found ErrNotFound but get: %s", codeIns2)
 	}

@@ -2,6 +2,7 @@ package code
 
 import (
 	"sync"
+	"time"
 )
 
 type MemoryStore struct {
@@ -18,7 +19,6 @@ func NewMemoryStore() *MemoryStore {
 func (s *MemoryStore) Create(key string, c *Code) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.clients[key] = c
 	return nil
 }
 
@@ -30,5 +30,8 @@ func (s *MemoryStore) Consume(key string) (*Code, error) {
 		return nil, ErrNotFound
 	}
 	delete(s.clients, key)
+	if time.Now().After(code.ExpiredAt) {
+		return nil, ErrNotFound
+	}
 	return code, nil
 }
