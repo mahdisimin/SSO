@@ -35,7 +35,7 @@ func (s *RedisStore) Create(key string, code *Code) error {
 func (s *RedisStore) Consume(code string) (*Code, error) {
 	var codeStruct Code
 	RedisKey := addPrefix(code)
-	codStr, errGet := s.Client.Get(s.Ctx, RedisKey).Result()
+	codStr, errGet := s.Client.GetDel(s.Ctx, RedisKey).Result()
 	if errGet != nil {
 		if errGet == redis.Nil {
 			return nil, ErrNotFound
