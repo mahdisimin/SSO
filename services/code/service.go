@@ -9,8 +9,8 @@ import (
 
 var (
 	ErrExpired      = apperr.NewError("expired code", apperr.KindUnauthorized, nil)
-	ErrNotFound     = apperr.NewError("not found Key Code", apperr.KindNotFound, nil)
-	ErrInvalidGrant = apperr.NewError("not found Key Code", apperr.KindInvalid, nil)
+	ErrNotFound     = apperr.NewError("Key Code not found", apperr.KindNotFound, nil)
+	ErrInvalidGrant = apperr.NewError("Invalid Grant", apperr.KindInvalid, nil)
 )
 
 type CodeService struct {
