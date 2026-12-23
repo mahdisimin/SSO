@@ -33,7 +33,7 @@ func TestRedisStore_Get(t *testing.T) {
 	if err := redisIns.Create(keyCode, newCode); err != nil {
 		t.Fatal(err.Error())
 	}
-	oldCode, errGet := redisIns.Get(keyCode)
+	oldCode, errGet := redisIns.Consume(keyCode)
 	if errGet != nil {
 		t.Fatal(errGet.Error())
 	}
@@ -41,7 +41,7 @@ func TestRedisStore_Get(t *testing.T) {
 		t.Fatal("oldCode != newCode")
 	}
 
-	_, err := redisIns.Get("NotExistKeyCode")
+	_, err := redisIns.Consume("NotExistKeyCode")
 	if err != nil {
 		if !errors.Is(err, ErrNotFound) {
 			fmt.Println(err.Error())
@@ -50,7 +50,7 @@ func TestRedisStore_Get(t *testing.T) {
 	}
 	time.Sleep(time.Second * 2)
 
-	_, errGet2 := redisIns.Get(keyCode)
+	_, errGet2 := redisIns.Consume(keyCode)
 	fmt.Println(errGet2)
 	if errGet2 == nil {
 		t.Fatal("code suppose to be expired b")
