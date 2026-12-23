@@ -13,7 +13,7 @@ var (
 	ErrInvalidGrant = apperr.NewError("Invalid Grant", apperr.KindInvalid, nil)
 )
 
-type CodeService struct {
+type CodeSvc struct {
 	codeStore Store
 }
 
@@ -22,13 +22,13 @@ type Store interface {
 	Consume(code string) (*Code, error)
 }
 
-func NewCodeService(store Store) *CodeService {
-	return &CodeService{
+func NewCodeService(store Store) *CodeSvc {
+	return &CodeSvc{
 		codeStore: store,
 	}
 }
 
-func (s *CodeService) SaveCode(userID, clientID, redirectURI, scope, nonce string, expiredAt time.Time) (string, error) {
+func (s *CodeSvc) SaveCode(userID, clientID, redirectURI, scope, nonce string, expiredAt time.Time) (string, error) {
 	// creat store key
 	keyCode, errKeyCode := NewKeyCode()
 	if errKeyCode != nil {
@@ -47,7 +47,7 @@ func (s *CodeService) SaveCode(userID, clientID, redirectURI, scope, nonce strin
 	return keyCode, nil
 }
 
-func (s *CodeService) Exchange(rawCode, clientID, redirectUri string) (*Code, error) {
+func (s *CodeSvc) Exchange(rawCode, clientID, redirectUri string) (*Code, error) {
 	hashedCode := HashCode(rawCode)
 	code, errConsume := s.codeStore.Consume(hashedCode)
 	if errConsume != nil {
