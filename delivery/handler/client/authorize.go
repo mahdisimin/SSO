@@ -30,7 +30,7 @@ type AuthorizeRequest struct {
 	Nonce        string `query:"nonce"`
 }
 
-func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, codeSvc *code.CodeService, tmpl *template.Template, cfg config.Config) echo.HandlerFunc {
+func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, codeSvc *code.CodeSvc, tmpl *template.Template, cfg config.Config) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var req AuthorizeRequest
 		if err := c.Bind(&req); err != nil {
@@ -122,28 +122,14 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 	}
 }
 
-func svcErrToOathErr(svcErr error) string {
-	switch {
-	case errors.Is(svcErr, client.ErrInvalidRequest):
-		return "invalid_request"
-	case errors.Is(svcErr, client.ErrUnsupportedResponseType):
-		return "unsupported_response_type"
-	case errors.Is(svcErr, client.ErrInvalidScope):
-		return "invalid_scope"
-	case errors.Is(svcErr, client.ErrInvalidRequest):
-		return "invalid_request"
-	case errors.Is(svcErr, client.ErrInvalidClient):
-		return "invalid_client"
-	default:
-		return "server_error"
-	}
-
-}
-
-func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
+func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		clientIDForm := c.FormValue("client_id")
 		secretForm := c.FormValue("client_secret")
+		grantType := c.FormValue("grant_type")
+		codeStr := c.FormValue("code")
+		redirectUri := c.FormValue("redirect_uri")
+
 		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
 		if ok && clientIDForm != "" {
 			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid_request"})
@@ -153,11 +139,36 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc) echo.HandlerFunc {
 		}
 		clientID := cmp.Or(clientIDBasic, clientIDForm)
 		secret := cmp.Or(secretBasic, secretForm)
-		cln, errAuth := clnSvc.AuthenticateClient(clientID, secret)
+		_, errAuth := clnSvc.AuthenticateClient(clientID, secret)
 		if errAuth != nil {
 			oAuthErr := svcErrToOathErr(errAuth)
 			return c.JSON(httperr.StatusOf(apperr.KindOf(errAuth)), map[string]string{"error": oAuthErr})
 		}
-		return c.JSON(http.StatusOK, map[string]string{"client_id": cln.ID})
+		if grantType != "authorization_code" {
+			return c.JSON(http.StatusBadRequest, map[string]string{"error": "unsupported_grant_type"})
+		}
+		codeIns, errExchange := codeSvc.Exchange(codeStr, clientID, redirectUri)
+		if errExchange != nil {
+			return c.JSON(httperr.StatusOf(apperr.KindOf(errExchange)), map[string]string{"error": svcErrToOathErr(errExchange)})
+		}
+		return c.JSON(http.StatusOK, map[string]string{"client_id": codeIns.ClientID, "user_id": codeIns.UserID})
 	}
+}
+
+func svcErrToOathErr(Err error) string {
+	switch {
+	case errors.Is(Err, client.ErrUnsupportedResponseType):
+		return "unsupported_response_type"
+	case errors.Is(Err, client.ErrInvalidScope):
+		return "invalid_scope"
+	case errors.Is(Err, client.ErrInvalidRequest):
+		return "invalid_request"
+	case errors.Is(Err, client.ErrInvalidClient):
+		return "invalid_client"
+	case errors.Is(Err, code.ErrInvalidGrant):
+		return "invalid_grant"
+	default:
+		return "server_error"
+	}
+
 }
