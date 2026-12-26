@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-type AccessToken struct {
+type AccessTokenClaim struct {
 	Iss      string `json:"iss"`
 	Sub      string `json:"sub"`
 	Aud      string `json:"aud"`
@@ -17,7 +17,7 @@ type AccessToken struct {
 	ClientID string `json:"client_id"`
 }
 
-type IdToken struct {
+type IdTokenClaim struct {
 	Iss   string `json:"iss"`
 	Sub   string `json:"sub"`
 	Aud   string `json:"aud"`
