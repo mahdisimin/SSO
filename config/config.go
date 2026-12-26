@@ -33,7 +33,9 @@ type Config struct {
 	ClientCalendarSecret      string
 	ClientCalendarRedirectUri []string
 
-	CodeTTL time.Duration
+	CodeTTL        time.Duration
+	AccessTokenTTL time.Duration
+	IdTokenTTL     time.Duration
 }
 
 func getEnv(key, fallback string) string {
@@ -71,6 +73,7 @@ func Load() (Config, error) {
 	SSO_CLIENT_CALENDAR_REDIRECT_URI := getEnv("SSO_CLIENT_CALENDAR_REDIRECT_URI", "")
 
 	SSO_CODE_TTL := getEnv("SSO_CODE_TTL", "60s")
+	SSO_ACCESS_TOKEN_TTL := getEnv("SSO_ACCESS_TOKEN_TTL", "15m")
 
 	SessionTTL, err := time.ParseDuration(SSO_SESSION_TTL)
 	if err != nil {
@@ -82,6 +85,15 @@ func Load() (Config, error) {
 	if errCodeTTL != nil {
 		return Config{}, errors.New("invalid SSO_CODE_TTL")
 
+	}
+
+	accessTokenTTL, errAccessTokenTTL := time.ParseDuration(SSO_ACCESS_TOKEN_TTL)
+	if errAccessTokenTTL != nil {
+		return Config{}, errors.New("invalid SSO_ACCESS_TOKEN_TTL")
+	}
+	idTokenTTL, errIdTokenTTL := time.ParseDuration(SSO_ACCESS_TOKEN_TTL)
+	if errIdTokenTTL != nil {
+		return Config{}, errors.New("invalid SSO_ACCESS_TOKEN_TTL")
 	}
 
 	ssoSecureBool, errorConv := strconv.ParseBool(SSO_COOKIE_SECURE)
@@ -123,6 +135,8 @@ func Load() (Config, error) {
 		ClientCalendarSecret:      SSO_CLIENT_CALENDAR_SECRET,
 		ClientCalendarRedirectUri: SsoClientCalendarRedirectUriList,
 		CodeTTL:                   CodeTTL,
+		AccessTokenTTL:            accessTokenTTL,
+		IdTokenTTL:                idTokenTTL,
 	}
 	return config, nil
 }
