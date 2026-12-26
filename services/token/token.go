@@ -46,12 +46,13 @@ func NewTokenSvc(signer *jwt.Signer, issuer string, ttl time.Duration) *TokenSvc
 }
 
 func (t TokenSvc) Issue(c *code.Code) (idToken, accessToken string, err error) {
+	now := time.Now()
 	accessTokenClaim := AccessTokenClaim{
 		Iss:      t.Issuer,
 		Sub:      c.UserID,
 		Aud:      c.ClientID,
-		Iat:      time.Now().Unix(),
-		Exp:      time.Now().Add(t.ttl).Unix(),
+		Iat:      now.Unix(),
+		Exp:      now.Add(t.ttl).Unix(),
 		Scope:    c.Scope,
 		ClientID: c.ClientID,
 	}
@@ -60,8 +61,8 @@ func (t TokenSvc) Issue(c *code.Code) (idToken, accessToken string, err error) {
 		Iss:   t.Issuer,
 		Sub:   c.UserID,
 		Aud:   c.ClientID,
-		Iat:   time.Now().Unix(),
-		Exp:   time.Now().Add(t.ttl).Unix(),
+		Iat:   now.Unix(),
+		Exp:   now.Add(t.ttl).Unix(),
 		Nonce: c.Nonce,
 	}
 
