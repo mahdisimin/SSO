@@ -14,14 +14,14 @@ import (
 	"time"
 )
 
-func prepareTestEnv(t *testing.T, codeIns *code.Code) (AccessToken, IdToken, JWTHeader, JWTHeader) {
+func prepareTestEnv(t *testing.T, codeIns *code.Code) (AccessTokenClaim, IdTokenClaim, JWTHeader, JWTHeader) {
 
 	privateKey, errGenerate := rsa.GenerateKey(rand.Reader, 2048)
 	if errGenerate != nil {
 		t.Fatal(errGenerate)
 	}
 	signer := jwt.NewSigner(privateKey, "test-kid")
-	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 15*time.Minute)
+	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 900)
 	if errNewTokenSvc != nil {
 		t.Fatal(errNewTokenSvc)
 	}
@@ -59,12 +59,12 @@ func prepareTestEnv(t *testing.T, codeIns *code.Code) (AccessToken, IdToken, JWT
 	if errDecodeAccessTokenHeader != nil {
 		t.Fatal(errDecodeAccessTokenHeader)
 	}
-	var idTokenPayloadMap IdToken
+	var idTokenPayloadMap IdTokenClaim
 	if err := json.Unmarshal(idTokenPayloadDecode, &idTokenPayloadMap); err != nil {
 		t.Fatal(err)
 	}
 
-	var accessTokenPayloadMap AccessToken
+	var accessTokenPayloadMap AccessTokenClaim
 	if err := json.Unmarshal(accessTokenPayloadDecode, &accessTokenPayloadMap); err != nil {
 		t.Fatal(err)
 
@@ -136,7 +136,7 @@ func TestTokenSvc_verification(t *testing.T) {
 		t.Fatal(errGenerate)
 	}
 	signer := jwt.NewSigner(privateKey, "test-kid")
-	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 15*time.Minute)
+	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 900)
 	if errNewTokenSvc != nil {
 		t.Fatal(errNewTokenSvc)
 	}
@@ -180,13 +180,13 @@ func TestTokenSvc_verification(t *testing.T) {
 }
 
 func TestTokenSvc_Issue_ChangeSub(t *testing.T) {
-	var idTokenIns IdToken
+	var idTokenIns IdTokenClaim
 	privateKey, errGenerate := rsa.GenerateKey(rand.Reader, 2048)
 	if errGenerate != nil {
 		t.Fatal(errGenerate)
 	}
 	signer := jwt.NewSigner(privateKey, "test-kid")
-	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 15*time.Minute)
+	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 900)
 	if errNewTokenSvc != nil {
 		t.Fatal(errNewTokenSvc)
 	}
