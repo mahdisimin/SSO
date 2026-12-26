@@ -10,6 +10,7 @@ import (
 	authSvc "SSO/services/auth"
 	"SSO/services/client"
 	"SSO/services/code"
+	"SSO/services/token"
 	"bytes"
 	"cmp"
 	"errors"
@@ -122,7 +123,7 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 	}
 }
 
-func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc) echo.HandlerFunc {
+func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tokenSvc *token.TokenSvc) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		clientIDForm := c.FormValue("client_id")
 		secretForm := c.FormValue("client_secret")
@@ -151,7 +152,16 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc) ech
 		if errExchange != nil {
 			return c.JSON(httperr.StatusOf(apperr.KindOf(errExchange)), map[string]string{"error": svcErrToOathErr(errExchange)})
 		}
-		return c.JSON(http.StatusOK, map[string]string{"client_id": codeIns.ClientID, "user_id": codeIns.UserID})
+		idToken, accessToken, errIssue := tokenSvc.Issue(codeIns)
+		if errIssue != nil {
+			c.Logger().Error(
+				"login failed",
+				logevent.KeyEvent, logevent.GenerateJWTFailed,
+				logevent.KeyError, errIssue)
+			errOauth := svcErrToOathErr(errIssue)
+			return c.JSON(http.StatusInternalServerError, map[string]string{"error": errOauth})
+		}
+		return c.JSON(http.StatusOK, map[string]string{"id_token": idToken, "access_token": accessToken})
 	}
 }
 
