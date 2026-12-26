@@ -3,7 +3,6 @@ package token
 import (
 	"SSO/jwt"
 	"SSO/services/code"
-	"errors"
 	"time"
 )
 
@@ -33,12 +32,49 @@ type JWTHeader struct {
 }
 
 type TokenSvc struct {
+	Signer *jwt.Signer
+	Issuer string
+	ttl    int64
 }
 
-func NewTokenSvc(signer *jwt.Signer, issuer string, ttl time.Duration) (TokenSvc, error) {
-	return TokenSvc{}, errors.New("not implemented")
+func NewTokenSvc(signer *jwt.Signer, issuer string, ttl int64) (TokenSvc, error) {
+	return TokenSvc{
+		Signer: signer,
+		Issuer: issuer,
+		ttl:    ttl,
+	}, nil
 }
 
 func (t TokenSvc) Issue(c *code.Code) (idToken, accessToken string, err error) {
-	return "", "", errors.New("not implemented")
+	accessTokenClaim := AccessTokenClaim{
+		Iss:      t.Issuer,
+		Sub:      c.UserID,
+		Aud:      c.ClientID,
+		Iat:      time.Now().Unix(),
+		Exp:      time.Now().Add(time.Duration(t.ttl) * time.Second).Unix(),
+		Scope:    c.Scope,
+		ClientID: c.ClientID,
+	}
+
+	idTokenClaim := IdTokenClaim{
+		Iss:   t.Issuer,
+		Sub:   c.UserID,
+		Aud:   c.ClientID,
+		Iat:   time.Now().Unix(),
+		Exp:   time.Now().Add(time.Duration(t.ttl) * time.Second).Unix(),
+		Nonce: c.Nonce,
+	}
+
+	var errIdToken error
+	idToken, errIdToken = t.Signer.Sign(idTokenClaim)
+	if errIdToken != nil {
+		return "", "", errIdToken
+	}
+
+	var errAccessToken error
+	accessToken, errAccessToken = t.Signer.Sign(accessTokenClaim)
+	if errAccessToken != nil {
+		return "", "", errAccessToken
+	}
+	return idToken, accessToken, nil
 }
