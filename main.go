@@ -3,12 +3,14 @@ package main
 import (
 	"SSO/config"
 	"SSO/delivery/router"
+	"SSO/jwt"
 	"SSO/keys"
 	"SSO/logevent"
 	"SSO/services"
 	"SSO/services/auth"
 	"SSO/services/client"
 	"SSO/services/code"
+	"SSO/services/token"
 	"SSO/session"
 	"SSO/user"
 	"html/template"
@@ -101,7 +103,9 @@ func main() {
 	authIns := auth.NewAuthService(UserDBStore, memoryStore, cfg.SessionTTL)
 	clnIns := client.NewClnService(ClientDBStore)
 	codeIns := code.NewCodeService(codeStore)
-	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, clnIns, codeIns, logger)
+	signer := jwt.NewSigner(rsaKey, Kid)
+	tokenIns := token.NewTokenSvc(signer, cfg.IssuerAddress, cfg.AccessTokenTTL)
+	router.RouteResolver(cfg, issuer, jwks, tmpl, authIns, clnIns, codeIns, logger, tokenIns)
 
 }
 
