@@ -92,7 +92,11 @@ func TestTokenSvc_Issue(t *testing.T) {
 	if idTokenPayload.Nonce != "testNonce" || idTokenPayload.Aud != "notes" || idTokenPayload.Iss != "http://test" || idTokenPayload.Sub != "Mahdi" {
 		t.Fatalf("id token does not have the expected values")
 	}
-	if accessTokenPayload.Aud != "notes" || accessTokenPayload.Iss != "http://test" || accessTokenPayload.Sub != "Mahdi" {
+	if accessTokenPayload.Aud != "notes" ||
+		accessTokenPayload.Iss != "http://test" ||
+		accessTokenPayload.Sub != "Mahdi" ||
+		accessTokenPayload.Scope != "openID" ||
+		accessTokenPayload.ClientID != "notes" {
 		t.Fatalf("id token does not have the expected values")
 	}
 	if idTokenPayload.Exp-idTokenPayload.Iat != 900 {
