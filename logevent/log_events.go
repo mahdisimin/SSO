@@ -28,6 +28,7 @@ const (
 	ValidationFailed        = "validation_failed"
 	UnsafeReturnUri         = "unsafe_return_uri"
 	GenerateTempCodeFailed  = "generate_temp_code_failed"
+	GenerateJWTFailed       = "generate_jwt_failed"
 )
 
 // Events — load balancer.
