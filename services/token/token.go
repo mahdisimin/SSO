@@ -34,15 +34,15 @@ type JWTHeader struct {
 type TokenSvc struct {
 	Signer *jwt.Signer
 	Issuer string
-	ttl    int64
+	ttl    time.Duration
 }
 
-func NewTokenSvc(signer *jwt.Signer, issuer string, ttl int64) (TokenSvc, error) {
-	return TokenSvc{
+func NewTokenSvc(signer *jwt.Signer, issuer string, ttl time.Duration) *TokenSvc {
+	return &TokenSvc{
 		Signer: signer,
 		Issuer: issuer,
 		ttl:    ttl,
-	}, nil
+	}
 }
 
 func (t TokenSvc) Issue(c *code.Code) (idToken, accessToken string, err error) {
@@ -51,7 +51,7 @@ func (t TokenSvc) Issue(c *code.Code) (idToken, accessToken string, err error) {
 		Sub:      c.UserID,
 		Aud:      c.ClientID,
 		Iat:      time.Now().Unix(),
-		Exp:      time.Now().Add(time.Duration(t.ttl) * time.Second).Unix(),
+		Exp:      time.Now().Add(t.ttl).Unix(),
 		Scope:    c.Scope,
 		ClientID: c.ClientID,
 	}
@@ -61,7 +61,7 @@ func (t TokenSvc) Issue(c *code.Code) (idToken, accessToken string, err error) {
 		Sub:   c.UserID,
 		Aud:   c.ClientID,
 		Iat:   time.Now().Unix(),
-		Exp:   time.Now().Add(time.Duration(t.ttl) * time.Second).Unix(),
+		Exp:   time.Now().Add(t.ttl).Unix(),
 		Nonce: c.Nonce,
 	}
 
