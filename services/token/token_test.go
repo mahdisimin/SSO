@@ -21,10 +21,7 @@ func prepareTestEnv(t *testing.T, codeIns *code.Code) (AccessTokenClaim, IdToken
 		t.Fatal(errGenerate)
 	}
 	signer := jwt.NewSigner(privateKey, "test-kid")
-	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 900)
-	if errNewTokenSvc != nil {
-		t.Fatal(errNewTokenSvc)
-	}
+	tokenSvcIns := NewTokenSvc(signer, "http://test", time.Minute*15)
 	idToken, accessToken, errIssue := tokenSvcIns.Issue(codeIns)
 	if errIssue != nil {
 		t.Fatal(errIssue)
@@ -136,10 +133,7 @@ func TestTokenSvc_verification(t *testing.T) {
 		t.Fatal(errGenerate)
 	}
 	signer := jwt.NewSigner(privateKey, "test-kid")
-	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 900)
-	if errNewTokenSvc != nil {
-		t.Fatal(errNewTokenSvc)
-	}
+	tokenSvcIns := NewTokenSvc(signer, "http://test", time.Minute*15)
 	codeIns, errNewCode := code.NewCode("Mahdi", "notes", "/codeapp", "openID", "", time.Now().Add(15*time.Minute))
 	if errNewCode != nil {
 		t.Fatal(errNewCode)
@@ -186,10 +180,7 @@ func TestTokenSvc_Issue_ChangeSub(t *testing.T) {
 		t.Fatal(errGenerate)
 	}
 	signer := jwt.NewSigner(privateKey, "test-kid")
-	tokenSvcIns, errNewTokenSvc := NewTokenSvc(signer, "http://test", 900)
-	if errNewTokenSvc != nil {
-		t.Fatal(errNewTokenSvc)
-	}
+	tokenSvcIns := NewTokenSvc(signer, "http://test", time.Minute*15)
 	codeIns, errNewCode := code.NewCode("Mahdi", "notes", "/codeapp", "openID", "", time.Now().Add(15*time.Minute))
 	if errNewCode != nil {
 		t.Fatal(errNewCode)
