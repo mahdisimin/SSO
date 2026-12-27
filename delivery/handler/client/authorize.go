@@ -133,23 +133,51 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tok
 
 		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
 		if ok && clientIDForm != "" {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid_request"})
+			oAuthErr := svcErrToOathErr(client.ErrInvalidRequest)
+			c.Logger().Warn(
+				"both basic auth and body of request was filled for client id and secret",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrInvalidRequest,
+				logevent.KeyClientID, clientIDForm)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(client.ErrInvalidRequest)), map[string]string{"error": oAuthErr})
 		}
 		if !ok && clientIDForm == "" {
-			return c.JSON(http.StatusUnauthorized, map[string]string{"error": "invalid_client"})
+			oAuthErr := svcErrToOathErr(client.ErrInvalidClient)
+			c.Logger().Warn(
+				"both basic auth and body of request was empty for client id and secret",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrInvalidClient,
+				logevent.KeyClientID, clientIDForm)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(client.ErrInvalidClient)), map[string]string{"error": oAuthErr})
 		}
 		clientID := cmp.Or(clientIDBasic, clientIDForm)
 		secret := cmp.Or(secretBasic, secretForm)
 		_, errAuth := clnSvc.AuthenticateClient(clientID, secret)
 		if errAuth != nil {
 			oAuthErr := svcErrToOathErr(errAuth)
+			c.Logger().Warn(
+				"error on authenticate client",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrInvalidClient,
+				logevent.KeyClientID, clientID)
 			return c.JSON(httperr.StatusOf(apperr.KindOf(errAuth)), map[string]string{"error": oAuthErr})
 		}
 		if grantType != "authorization_code" {
-			return c.JSON(http.StatusBadRequest, map[string]string{"error": "unsupported_grant_type"})
+			oAuthErr := svcErrToOathErr(client.ErrUnsupportedGrantType)
+			c.Logger().Warn(
+				"grant type not supported",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrUnsupportedGrantType,
+				logevent.KeyClientID, clientID)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(client.ErrUnsupportedGrantType)), map[string]string{"error": oAuthErr})
 		}
 		codeIns, errExchange := codeSvc.Exchange(codeStr, clientID, redirectUri)
 		if errExchange != nil {
+			c.Logger().Warn(
+				"error on exchange code",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, errExchange,
+				logevent.KeyClientID, clientID)
 			return c.JSON(httperr.StatusOf(apperr.KindOf(errExchange)), map[string]string{"error": svcErrToOathErr(errExchange)})
 		}
 		idToken, accessToken, errIssue := tokenSvc.Issue(codeIns)
@@ -157,7 +185,8 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tok
 			c.Logger().Error(
 				"login failed",
 				logevent.KeyEvent, logevent.GenerateJWTFailed,
-				logevent.KeyError, errIssue)
+				logevent.KeyError, errIssue,
+				logevent.KeyClientID, clientID)
 			errOauth := svcErrToOathErr(errIssue)
 			return c.JSON(http.StatusInternalServerError, map[string]string{"error": errOauth})
 		}
@@ -175,6 +204,8 @@ func svcErrToOathErr(Err error) string {
 		return "invalid_request"
 	case errors.Is(Err, client.ErrInvalidClient):
 		return "invalid_client"
+	case errors.Is(Err, client.ErrUnsupportedGrantType):
+		return "unsupported_grant_type"
 	case errors.Is(Err, code.ErrInvalidGrant):
 		return "invalid_grant"
 	default:

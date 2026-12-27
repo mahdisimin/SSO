@@ -11,6 +11,8 @@ const (
 	KeyUsername  = "username"
 	KeyBackend   = "backend"
 	KeyError     = "error"
+	C
+	KeyClientID = "client_id"
 )
 
 // Events — SSO.

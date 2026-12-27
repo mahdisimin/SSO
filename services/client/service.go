@@ -17,6 +17,7 @@ var (
 	ErrInvalidScope            = apperr.NewError("invalid scope", apperr.KindInvalid, nil)
 	ErrInvalidRequest          = apperr.NewError("invalid request", apperr.KindInvalid, nil)
 	ErrInvalidClient           = apperr.NewError("invalid client", apperr.KindUnauthorized, nil)
+	ErrUnsupportedGrantType    = apperr.NewError("unsupported grant type", apperr.KindInvalid, nil)
 )
 
 func NewClnService(clnStore Store) *ClnSvc {
