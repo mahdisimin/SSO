@@ -130,6 +130,8 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tok
 		grantType := c.FormValue("grant_type")
 		codeStr := c.FormValue("code")
 		redirectUri := c.FormValue("redirect_uri")
+		c.Response().Header().Set("Cache-Control", "no-store")
+		c.Response().Header().Set("Pragma", "no-cache")
 
 		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
 		if ok && clientIDForm != "" {
@@ -154,6 +156,9 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tok
 		secret := cmp.Or(secretBasic, secretForm)
 		_, errAuth := clnSvc.AuthenticateClient(clientID, secret)
 		if errAuth != nil {
+			if clientID == clientIDBasic {
+				c.Response().Header().Set("WWW-Authenticate", "Basic realm=\"sso\"")
+			}
 			oAuthErr := svcErrToOathErr(errAuth)
 			c.Logger().Warn(
 				"error on authenticate client",
