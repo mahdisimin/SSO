@@ -190,7 +190,11 @@ func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tok
 			errOauth := svcErrToOathErr(errIssue)
 			return c.JSON(http.StatusInternalServerError, map[string]string{"error": errOauth})
 		}
-		return c.JSON(http.StatusOK, map[string]string{"id_token": idToken, "access_token": accessToken})
+		return c.JSON(http.StatusOK, map[string]any{
+			"id_token":     idToken,
+			"access_token": accessToken,
+			"token_type":   "Bearer",
+			"expires_in":   int64(tokenSvc.TTL.Seconds())})
 	}
 }
 
