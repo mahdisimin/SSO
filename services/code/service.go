@@ -1,23 +1,34 @@
 package code
 
-import "time"
+import (
+	"SSO/apperr"
+	"errors"
+	"fmt"
+	"time"
+)
 
-type CodeService struct {
+var (
+	ErrExpired      = apperr.NewError("expired code", apperr.KindUnauthorized, nil)
+	ErrNotFound     = apperr.NewError("Key Code not found", apperr.KindNotFound, nil)
+	ErrInvalidGrant = apperr.NewError("Invalid Grant", apperr.KindInvalid, nil)
+)
+
+type CodeSvc struct {
 	codeStore Store
 }
 
 type Store interface {
 	Create(key string, code *Code) error
-	Get(code string) (*Code, error)
+	Consume(code string) (*Code, error)
 }
 
-func NewCodeService(store Store) *CodeService {
-	return &CodeService{
+func NewCodeService(store Store) *CodeSvc {
+	return &CodeSvc{
 		codeStore: store,
 	}
 }
 
-func (s *CodeService) SaveCode(userID, clientID, redirectURI, scope, nonce string, expiredAt time.Time) (string, error) {
+func (s *CodeSvc) SaveCode(userID, clientID, redirectURI, scope, nonce string, expiredAt time.Time) (string, error) {
 	// creat store key
 	keyCode, errKeyCode := NewKeyCode()
 	if errKeyCode != nil {
@@ -34,4 +45,22 @@ func (s *CodeService) SaveCode(userID, clientID, redirectURI, scope, nonce strin
 		return "", errCreate
 	}
 	return keyCode, nil
+}
+
+func (s *CodeSvc) Exchange(rawCode, clientID, redirectUri string) (*Code, error) {
+	hashedCode := HashCode(rawCode)
+	code, errConsume := s.codeStore.Consume(hashedCode)
+	if errConsume != nil {
+		if errors.Is(errConsume, ErrNotFound) {
+			return &Code{}, fmt.Errorf("client id not found %w", ErrInvalidGrant)
+		}
+		return nil, errConsume
+	}
+	if code.ClientID != clientID {
+		return &Code{}, fmt.Errorf("clientID mismatch %w", ErrInvalidGrant)
+	}
+	if code.RedirectURI != redirectUri {
+		return &Code{}, fmt.Errorf("redirect uri mismatch %w", ErrInvalidGrant)
+	}
+	return code, nil
 }

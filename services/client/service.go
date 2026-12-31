@@ -16,6 +16,8 @@ var (
 	ErrUnsupportedResponseType = apperr.NewError("unsupported response type", apperr.KindInvalid, nil)
 	ErrInvalidScope            = apperr.NewError("invalid scope", apperr.KindInvalid, nil)
 	ErrInvalidRequest          = apperr.NewError("invalid request", apperr.KindInvalid, nil)
+	ErrInvalidClient           = apperr.NewError("invalid client", apperr.KindUnauthorized, nil)
+	ErrUnsupportedGrantType    = apperr.NewError("unsupported grant type", apperr.KindInvalid, nil)
 )
 
 func NewClnService(clnStore Store) *ClnSvc {
@@ -50,6 +52,17 @@ func (c *ClnSvc) ValidateReq(resType, scope string) error {
 		return fmt.Errorf("scope list has invalid item : %w", ErrInvalidScope)
 	}
 	return nil
+}
+
+func (c *ClnSvc) AuthenticateClient(id, secret string) (client *Client, err error) {
+	cln, errFindClientByID := c.clnStore.FindByID(id)
+	if errFindClientByID != nil {
+		return nil, ErrInvalidClient
+	}
+	if ok := cln.CheckSecret(secret); ok == false {
+		return nil, ErrInvalidClient
+	}
+	return &cln, nil
 }
 
 func validateScope(input, allowed []string) bool {

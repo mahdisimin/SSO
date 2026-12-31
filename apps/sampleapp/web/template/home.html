@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.AppName}}</title>
+<style>
+body{font-family:Tahoma,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.8;color:#15201c;background:#f4f6f5}
+h1{margin:0 0 4px}.muted{color:#5a6a63;font-size:14px}
+.card{background:#fff;border:1px solid #d3ddd8;border-radius:12px;padding:16px 18px;margin-top:16px}
+.err{border-color:#b03a3a;color:#b03a3a}
+a.btn,button{display:inline-block;background:#0d6e5d;color:#fff;border:0;border-radius:8px;padding:8px 16px;font:inherit;text-decoration:none;cursor:pointer}
+input{font:inherit;padding:6px 10px;border:1px solid #9fb0a8;border-radius:8px;width:60%}
+code{direction:ltr;unicode-bidi:isolate;background:#e4ebe8;padding:1px 6px;border-radius:5px}
+</style></head><body>
+<h1>{{.AppName}}</h1>
+<div class="muted">اپ نمونه · SSO: <code>{{.Issuer}}</code></div>
+{{if .Error}}<div class="card err">{{.Error}}</div>{{end}}
+{{if .Sub}}
+<div class="card">سلام کاربر <code>{{.Sub}}</code> 👋 با SSO وارد شدی.
+<form method="post" action="/logout" style="display:inline;margin-inline-start:8px"><button>خروج از {{.AppName}}</button></form></div>
+<div class="card"><b>آیتم‌های تو</b>
+<ul>{{range .Items}}<li>{{.}}</li>{{else}}<li class="muted">هنوز چیزی نیست</li>{{end}}</ul>
+<form method="post" action="/items"><input name="text" placeholder="یه آیتم بنویس"> <button>اضافه کن</button></form></div>
+{{else}}
+<div class="card">هنوز وارد نشدی.<br><br><a class="btn" href="/login">ورود با SSO</a></div>
+{{end}}
+</body></html>

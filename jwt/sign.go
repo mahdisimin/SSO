@@ -21,7 +21,7 @@ func NewSigner(key *rsa.PrivateKey, kid string) *Signer {
 	}
 }
 
-func (s *Signer) Sign(claims map[string]any) (string, error) {
+func (s *Signer) Sign(claims any) (string, error) {
 	header := map[string]any{"alg": "RS256", "typ": "JWT", "kid": s.kid}
 
 	claimBytes, claimMarshalErr := json.Marshal(claims)

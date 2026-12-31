@@ -12,6 +12,7 @@ import (
 	authSvc "SSO/services/auth"
 	clientSvc "SSO/services/client"
 	"SSO/services/code"
+	"SSO/services/token"
 	"html/template"
 	"log"
 	"log/slog"
@@ -21,7 +22,7 @@ import (
 	"github.com/labstack/echo/v5/middleware"
 )
 
-func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JWKs, tmpl *template.Template, auth authSvc.AuthService, cln *clientSvc.ClnSvc, code *code.CodeService, logger *slog.Logger) {
+func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JWKs, tmpl *template.Template, auth authSvc.AuthService, cln *clientSvc.ClnSvc, code *code.CodeSvc, logger *slog.Logger, tokenSvc *token.TokenSvc) {
 
 	e := echo.New()
 	e.Logger = logger
@@ -40,6 +41,7 @@ func RouteResolver(cfg config.Config, issuer services.IssuerStruct, jwks keys.JW
 		return c.String(http.StatusOK, "ok")
 	})
 	e.GET("/authorize", client.AuthorizeClientHandler(cln, &auth, code, tmpl, cfg))
+	e.POST("/token", client.AuthenticateClientHandler(cln, code, tokenSvc))
 	log.Printf("server listening on port %s ... \n", cfg.IssuerPort)
 
 	log.Fatal(e.Start(":" + cfg.IssuerPort))

@@ -1,7 +1,6 @@
 package code
 
 import (
-	"SSO/apperr"
 	"context"
 	"encoding/json"
 	"time"
@@ -9,14 +8,10 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-var ErrExpired = apperr.NewError("expired code", apperr.KindUnauthorized, nil)
-
 type RedisStore struct {
 	Client *redis.Client
 	Ctx    context.Context
 }
-
-var ErrNotFound = apperr.NewError("not found Key Code", apperr.KindNotFound, nil)
 
 func NewRedisStore(client *redis.Client) *RedisStore {
 	return &RedisStore{
@@ -37,10 +32,10 @@ func (s *RedisStore) Create(key string, code *Code) error {
 	return nil
 }
 
-func (s *RedisStore) Get(code string) (*Code, error) {
+func (s *RedisStore) Consume(code string) (*Code, error) {
 	var codeStruct Code
 	RedisKey := addPrefix(code)
-	codStr, errGet := s.Client.Get(s.Ctx, RedisKey).Result()
+	codStr, errGet := s.Client.GetDel(s.Ctx, RedisKey).Result()
 	if errGet != nil {
 		if errGet == redis.Nil {
 			return nil, ErrNotFound

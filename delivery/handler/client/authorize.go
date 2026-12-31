@@ -10,7 +10,9 @@ import (
 	authSvc "SSO/services/auth"
 	"SSO/services/client"
 	"SSO/services/code"
+	"SSO/services/token"
 	"bytes"
+	"cmp"
 	"errors"
 	"html/template"
 	"net/http"
@@ -29,7 +31,7 @@ type AuthorizeRequest struct {
 	Nonce        string `query:"nonce"`
 }
 
-func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, codeSvc *code.CodeService, tmpl *template.Template, cfg config.Config) echo.HandlerFunc {
+func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService, codeSvc *code.CodeSvc, tmpl *template.Template, cfg config.Config) echo.HandlerFunc {
 	return func(c *echo.Context) error {
 		var req AuthorizeRequest
 		if err := c.Bind(&req); err != nil {
@@ -43,7 +45,7 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 				logevent.KeyEvent, logevent.AuthorizationFailed,
 				logevent.KeyError, errAuth)
 			if errTmp := tmpl.ExecuteTemplate(&buf, "error.html", dto.ErrorPage{
-				"Invalid application requested to login please try again with valid client",
+				Error: "Invalid application requested to login please try again with valid client",
 			}); errTmp != nil {
 				return errTmp
 			}
@@ -121,14 +123,100 @@ func AuthorizeClientHandler(clnSvc *client.ClnSvc, authSvc *authSvc.AuthService,
 	}
 }
 
-func svcErrToOathErr(svcErr error) string {
+func AuthenticateClientHandler(clnSvc *client.ClnSvc, codeSvc *code.CodeSvc, tokenSvc *token.TokenSvc) echo.HandlerFunc {
+	return func(c *echo.Context) error {
+		clientIDForm := c.FormValue("client_id")
+		secretForm := c.FormValue("client_secret")
+		grantType := c.FormValue("grant_type")
+		codeStr := c.FormValue("code")
+		redirectUri := c.FormValue("redirect_uri")
+		c.Response().Header().Set("Cache-Control", "no-store")
+		c.Response().Header().Set("Pragma", "no-cache")
+
+		clientIDBasic, secretBasic, ok := c.Request().BasicAuth()
+		if ok && clientIDForm != "" {
+			oAuthErr := svcErrToOathErr(client.ErrInvalidRequest)
+			c.Logger().Warn(
+				"both basic auth and body of request was filled for client id and secret",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrInvalidRequest,
+				logevent.KeyClientID, clientIDForm)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(client.ErrInvalidRequest)), map[string]string{"error": oAuthErr})
+		}
+		if !ok && clientIDForm == "" {
+			oAuthErr := svcErrToOathErr(client.ErrInvalidClient)
+			c.Logger().Warn(
+				"both basic auth and body of request was empty for client id and secret",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrInvalidClient,
+				logevent.KeyClientID, clientIDForm)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(client.ErrInvalidClient)), map[string]string{"error": oAuthErr})
+		}
+		clientID := cmp.Or(clientIDBasic, clientIDForm)
+		secret := cmp.Or(secretBasic, secretForm)
+		_, errAuth := clnSvc.AuthenticateClient(clientID, secret)
+		if errAuth != nil {
+			if clientID == clientIDBasic {
+				c.Response().Header().Set("WWW-Authenticate", "Basic realm=\"sso\"")
+			}
+			oAuthErr := svcErrToOathErr(errAuth)
+			c.Logger().Warn(
+				"error on authenticate client",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrInvalidClient,
+				logevent.KeyClientID, clientID)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(errAuth)), map[string]string{"error": oAuthErr})
+		}
+		if grantType != "authorization_code" {
+			oAuthErr := svcErrToOathErr(client.ErrUnsupportedGrantType)
+			c.Logger().Warn(
+				"grant type not supported",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, client.ErrUnsupportedGrantType,
+				logevent.KeyClientID, clientID)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(client.ErrUnsupportedGrantType)), map[string]string{"error": oAuthErr})
+		}
+		codeIns, errExchange := codeSvc.Exchange(codeStr, clientID, redirectUri)
+		if errExchange != nil {
+			c.Logger().Warn(
+				"error on exchange code",
+				logevent.KeyEvent, logevent.AuthorizationFailed,
+				logevent.KeyError, errExchange,
+				logevent.KeyClientID, clientID)
+			return c.JSON(httperr.StatusOf(apperr.KindOf(errExchange)), map[string]string{"error": svcErrToOathErr(errExchange)})
+		}
+		idToken, accessToken, errIssue := tokenSvc.Issue(codeIns)
+		if errIssue != nil {
+			c.Logger().Error(
+				"login failed",
+				logevent.KeyEvent, logevent.GenerateJWTFailed,
+				logevent.KeyError, errIssue,
+				logevent.KeyClientID, clientID)
+			errOauth := svcErrToOathErr(errIssue)
+			return c.JSON(http.StatusInternalServerError, map[string]string{"error": errOauth})
+		}
+		return c.JSON(http.StatusOK, map[string]any{
+			"id_token":     idToken,
+			"access_token": accessToken,
+			"token_type":   "Bearer",
+			"expires_in":   int64(tokenSvc.TTL.Seconds())})
+	}
+}
+
+func svcErrToOathErr(Err error) string {
 	switch {
-	case errors.Is(svcErr, client.ErrInvalidRequest):
-		return "invalid_request"
-	case errors.Is(svcErr, client.ErrUnsupportedResponseType):
+	case errors.Is(Err, client.ErrUnsupportedResponseType):
 		return "unsupported_response_type"
-	case errors.Is(svcErr, client.ErrInvalidScope):
+	case errors.Is(Err, client.ErrInvalidScope):
 		return "invalid_scope"
+	case errors.Is(Err, client.ErrInvalidRequest):
+		return "invalid_request"
+	case errors.Is(Err, client.ErrInvalidClient):
+		return "invalid_client"
+	case errors.Is(Err, client.ErrUnsupportedGrantType):
+		return "unsupported_grant_type"
+	case errors.Is(Err, code.ErrInvalidGrant):
+		return "invalid_grant"
 	default:
 		return "server_error"
 	}
