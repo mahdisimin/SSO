@@ -14,6 +14,7 @@ const (
 	KindNotFound
 	KindConflict
 	KindNone
+	KindTooManyRequests
 )
 
 type Error struct {
